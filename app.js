@@ -202,6 +202,8 @@ html.hz2-on #hz2{background:#eef2f9}
 #hz2 .exl .row{border-top-color:#f3e6b0}
 #hz2-ed .all{width:100%;margin-top:8px;height:42px;background:#efeafd;color:#5f3dc4;font-weight:700;box-shadow:none;font-size:14px}
 #hz2-ed .days button.sel{background:#7c5ce0;color:#fff}
+#hz2 .rt.t-y,#hz2 .hero.t-y{background:linear-gradient(150deg,#fff4c7,#ffe08a)}
+#hz2 .rt.t-p,#hz2 .hero.t-p{background:linear-gradient(150deg,#ffe3ee,#ffc4da)}
 `;
 var MAP={'OG Kinderzimmer1':['Kind 1 Heizpanel'],'OG Schlafzimm M&A':['M&A Heizpanel'],'OG Schlafzimm T&K':['T&K Heizpanel'],'Wohnen Essen':['Freigabe FBH1 Fenster SW','Freigabe FBH2 Fenster SO','Freigabe FBH3 Essen','Freigabe FBH4 Wohnzimmer'],'OG Badezimmer':['OG Bad Nachtspeicher'],'EG Badezimmer':['EG Bad FBH'],'OG Kind 2 Gäste':['Kind 2 Heizpanel'],'Beauty Nail Studio':['Heizpanel Büro 1','Heizpanel Büro 2'],'EG Vorzimmer':['FBH Vorzi']};
 var ALLH=[].concat.apply([],Object.keys(MAP).map(function(k){return MAP[k];}));
@@ -212,7 +214,9 @@ function tcls(v){var t=parseFloat(v);return isNaN(t)?'t-m':t<18?'t-c':t>=21?'t-w
 function imgs(){try{return JSON.parse(localStorage.getItem('hz2_img')||'{}');}catch(e){return{};}}
 function icon(n){var p=imgs()[n];return p?'<img src="'+p+'" alt="">':ico(n);}
 function cord(n){return /gollackner/i.test(n)?0:/au(ss|ß)en/i.test(n)?1:/sonne/i.test(n)?2:/strom/i.test(n)?3:9;}
-function cnm(n){return /gollackner/i.test(n)?'Heizleistung Haus':n;}
+function cnm(n){return /gollackner/i.test(n)?'Heizleistung Haus':/au(ss|ß)en/i.test(n)?'Temperatur':n;}
+var RC={'OG Schlafzimm T&K':'t-m','OG Kinderzimmer1':'t-y','OG Kind 2 Gäste':'t-y','OG Schlafzimm M&A':'t-p','Wohnen Essen':'t-p','OG Badezimmer':'t-c','EG Badezimmer':'t-c','EG Vorzimmer':'t-w'};
+function rcls(n,v){return RC[n]||tcls(v);}
 var DNM={'Kind 1 Heizpanel':'Heizpanel Zimmer DA','Kind 2 Heizpanel':'Heizpanel Zimmer Ismail','T&K Heizpanel':'Heizpanel SZ & Büro','M&A Heizpanel':'Heizpanel Kleiderzimmer'};
 function dn(n){return DNM[n]||n;}
 var HIDE=['Beauty Nail Studio'];
@@ -337,7 +341,7 @@ var rooms=a.filter(function(o){return o.t==='L'&&HIDE.indexOf(o.d)<0;}).sort(fun
 var info=a.filter(function(o){return o.t!=='L'&&ro(o)&&o.d&&!/mieter/i.test(o.d);}).sort(function(x,y){return cord(x.d)-cord(y.d);});
 if(info.length)h+='<div class="chips">'+info.map(function(o){var k=chipK(o.d);return '<div class="chip '+k[0]+'"><span class="ce">'+k[1]+'</span><span>'+esc(cnm(o.d))+'<b>'+esc(tr(o.v))+'</b></span></div>';}).join('')+'</div>';
 h+='<div class="plan" data-a="plan"><span class="pi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span><span style="flex:1"><b>Zeitplan</b><small>Wochenprogramm &amp; Ausnahmen</small></span><span class="chev" style="color:#fff">›</span></div>';
-h+='<h2>Räume</h2><div class="rgrid">'+rooms.map(function(o,i){var names=MAP[o.d]||[],live=a.filter(function(x){return x.t==='C'&&names.indexOf(x.d)>=0;}),s=live.length&&live.length>=names.length?hstate(live):(cache[o.d]&&Date.now()-cache[o.d].t<600000?cache[o.d]:{on:!/^aus$/i.test(o.v),hand:false}),bl=boostLeft(o.d),k=tcls(o.e);
+h+='<h2>Räume</h2><div class="rgrid">'+rooms.map(function(o,i){var names=MAP[o.d]||[],live=a.filter(function(x){return x.t==='C'&&names.indexOf(x.d)>=0;}),s=live.length&&live.length>=names.length?hstate(live):(cache[o.d]&&Date.now()-cache[o.d].t<600000?cache[o.d]:{on:!/^aus$/i.test(o.v),hand:false}),bl=boostLeft(o.d),k=rcls(o.d,o.e);
 var st=bl?'Kurz heizen · noch '+bl+' min':(s.on?'Heizt':'Aus')+(s.hand?' · von Hand':'');
 return '<div class="rt '+k+(s.on?' heat':'')+'"><div class="tap" data-a="room" data-r="'+i+'"><div class="top"><span class="ic">'+icon(o.d)+'</span><span class="more">›</span></div><div class="rn">'+esc(nm(o.d))+'</div><div class="deg">'+(o.e?tmp(o.e):'–')+'</div><div class="st">'+(bl||s.on?'🔥 ':s.hand?'✋ ':'')+esc(st)+'</div></div><button class="tg '+(s.on?'on':'off')+'" data-a="tt" data-r="'+i+'" aria-pressed="'+s.on+'"><span>'+(s.on?'AN':'AUS')+'</span><span class="trk"><i></i></span></button></div>';}).join('')+'</div>';
 var dev=a.filter(function(o){return o.t==='C'&&!ro(o)&&o.d&&ALLH.indexOf(o.d)<0;}),seen={};dev=dev.filter(function(o){if(seen[o.d])return false;seen[o.d]=1;return true;});
@@ -346,7 +350,7 @@ if(creds())h+='<button class="forget" data-a="forget">Gespeicherten Zugang lösc
 return {h:h,title:'Heizung',back:false};}
 function roomView(){var a=widgets(),room=S.room;cur=a;var temp=a.find(function(o){return o.t==='R'&&isTemp(o.v)&&/temp/i.test(o.d)&&!/soll/i.test(o.d);})||a.find(function(o){return o.t==='R'&&isTemp(o.v);});
 var mode=a.find(function(o){return o.t==='C'&&o.d===room;}),hs=heaters(room,a),s=hstate(hs);if(hs.length)cache[room]=s;var bl=boostLeft(room),b=boosts()[room];
-var tk=temp?tcls(temp.v):'t-m';var h='<div class="card hero '+tk+(s.on?' heat':'')+'" style="margin-top:4px"><div class="hrow"><span class="ic big" data-a="pic">'+icon(room)+'</span><div style="flex:1"><div class="lbl">Raumtemperatur'+(s.on?' · 🔥 heizt':'')+'</div><div class="big '+(temp?tc(temp.v):'')+'">'+(temp?tmp(temp.v):'–')+'</div></div></div><div class="pics"><button class="lnk" data-a="pic">Bild ändern</button>'+(imgs()[room]?'<button class="lnk" data-a="picdel">Bild entfernen</button>':'')+'</div>'+(hs.length?sw(s.on,'data-a="rt"',true):'<div class="note">Kein Heizpanel gefunden.</div>')+
+var tk=rcls(room,temp&&temp.v);var h='<div class="card hero '+tk+(s.on?' heat':'')+'" style="margin-top:4px"><div class="hrow"><span class="ic big" data-a="pic">'+icon(room)+'</span><div style="flex:1"><div class="lbl">Raumtemperatur'+(s.on?' · 🔥 heizt':'')+'</div><div class="big '+(temp?tc(temp.v):'')+'">'+(temp?tmp(temp.v):'–')+'</div></div></div><div class="pics"><button class="lnk" data-a="pic">Bild ändern</button>'+(imgs()[room]?'<button class="lnk" data-a="picdel">Bild entfernen</button>':'')+'</div>'+(hs.length?sw(s.on,'data-a="rt"',true):'<div class="note">Kein Heizpanel gefunden.</div>')+
 (s.hand?'<div class="row" style="padding:0;min-height:0;border:0"><span class="nm"><span class="badge hand">Hand</span> Von Hand fixiert</span><button data-a="auto">Automatik</button></div>':'')+'</div>';
 h+='<div class="card boost"><div><div style="font-size:17px;font-weight:700">🔥 Kurz heizen</div><div class="lbl">Danach wieder nach Zeitplan</div></div>';
 if(bl)h+='<div class="run"><div style="flex:1"><div style="font-size:17px;font-weight:700">Heizt bis '+hm(b.end)+' Uhr</div><div style="font-size:13px">noch '+bl+' min</div></div><button data-a="bstop" style="color:#b33e0b;font-weight:700">Stoppen</button></div>';
