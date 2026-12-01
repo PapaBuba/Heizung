@@ -204,6 +204,8 @@ html.hz2-on #hz2{background:#eef2f9}
 #hz2-ed .days button.sel{background:#7c5ce0;color:#fff}
 #hz2 .rt.t-y,#hz2 .hero.t-y{background:linear-gradient(150deg,#fff4c7,#ffe08a)}
 #hz2 .rt.t-p,#hz2 .hero.t-p{background:linear-gradient(150deg,#ffe3ee,#ffc4da)}
+#hz2 .hero .mode{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.75);border-radius:14px;padding:10px 12px;font-weight:700;font-size:15px;min-height:50px}
+#hz2 .hero .mode button{height:38px;min-width:0;padding:0 12px;font-size:14px;font-weight:700}
 `;
 var MAP={'OG Kinderzimmer1':['Kind 1 Heizpanel'],'OG Schlafzimm M&A':['M&A Heizpanel'],'OG Schlafzimm T&K':['T&K Heizpanel'],'Wohnen Essen':['Freigabe FBH1 Fenster SW','Freigabe FBH2 Fenster SO','Freigabe FBH3 Essen','Freigabe FBH4 Wohnzimmer'],'OG Badezimmer':['OG Bad Nachtspeicher'],'EG Badezimmer':['EG Bad FBH'],'OG Kind 2 Gäste':['Kind 2 Heizpanel'],'Beauty Nail Studio':['Heizpanel Büro 1','Heizpanel Büro 2'],'EG Vorzimmer':['FBH Vorzi']};
 var ALLH=[].concat.apply([],Object.keys(MAP).map(function(k){return MAP[k];}));
@@ -273,7 +275,8 @@ var au=d.querySelector('a.text-radiobutton.auto'),ma=d.querySelector('a.text-rad
 if(mode==='auto'){if(au){au.click();await W(400);}}
 else{if(ma){ma.click();await W(400);}var want=mode==='on'?/^(on|ein|enable|yes)$/i:/^(off|aus|disable|no)$/i,cv=(d.querySelector('.selection-text')||{}).textContent||'';if(!want.test(cv.trim())){d.querySelector('.selection-button').click();await W(450);var a=[].slice.call(d.querySelectorAll('.selection-whole-list li a')).find(function(x){return want.test(x.textContent.trim());});if(!a)throw 'Option fehlt';a.click();await W(450);}}
 d.querySelector('.commandable-ok').click();await until(function(){return !vis(d);},5000);await W(400);}
-function creds(){try{return JSON.parse(localStorage.getItem('hz2_login')||'null');}catch(e){return null;}}
+function creds(){try{var c=JSON.parse(localStorage.getItem('hz2_login')||'null');return c&&(c.un||c.ln)?c:null;}catch(e){return null;}}
+function hookLogin(){var w=window.jQuery&&jQuery.ba&&jQuery.ba.webServiceClient;if(!w||w.__hzHook||typeof w.onLoginDecideLoginType!=='function')return;var o=w.onLoginDecideLoginType;w.__hzHook=1;w.onLoginDecideLoginType=function(mode,n,p,ok,er){return o.call(this,mode,n,p,function(){try{if(n){var c=creds()||{};if(/location/.test(mode)){c.ln=n;c.lp=p;}else{c.un=n;c.up=p;}localStorage.setItem('hz2_login',JSON.stringify(c));}}catch(x){}if(ok)return ok.apply(this,arguments);},er);};}
 function am(){return window.jQuery&&jQuery.ba&&jQuery.ba.authManager;}
 function lg(mode,n,p){return new Promise(function(res,rej){jQuery.ba.webServiceClient.onLoginDecideLoginType(mode,n,p,function(){res();},function(e){rej(e);return true;});});}
 async function ensureLogin(c){var a=am();if(!a||!c)return false;
@@ -281,19 +284,19 @@ if(!a.locationBound){if(!c.ln)throw 'Standort';await lg('location-binding',c.ln,
 if(!user()){if(!c.un)throw 'Benutzer';await lg('user-dialog',c.un,c.up||'');if(!await until(function(){return user();},8000))throw 'Benutzer';}
 var ld=jQuery('#login-dialog').data('loginDialog');if(ld&&ld.destroy){try{ld.destroy();}catch(e){}}return true;}
 async function doLogin(c,fromForm){if(S.busy)return;c=c||creds();if(!c){loginForm();return;}S.busy='Melde an …';H.classList.add('hz2-busy');last='';tick();
-try{await ensureLogin(c);if(fromForm&&c.rm){var k={ln:c.ln,lp:c.lp,un:c.un,up:c.up};try{localStorage.setItem('hz2_login',JSON.stringify(k));}catch(e){}}}
-catch(e){S.lt=Date.now()+1e12;S.busy='';H.classList.remove('hz2-busy');last='';tick();loginForm(true);return;}
-S.lt=0;
+try{await ensureLogin(c);if(fromForm&&c.rm){var k=creds()||{};['ln','lp','un','up'].forEach(function(x){if(c[x])k[x]=c[x];});try{localStorage.setItem('hz2_login',JSON.stringify(k));}catch(e){}}}
+catch(e){S.lf=(S.lf||0)+1;S.busy='';H.classList.remove('hz2-busy');last='';if(!fromForm&&S.lf<3){S.lt=Date.now()-20000;tick();return;}S.lt=Date.now()+1e12;tick();loginForm(true);return;}
+S.lt=0;S.lf=0;
 S.busy='';H.classList.remove('hz2-busy');last='';tick();}
 function loginForm(err){var c=creds()||{},a=am()||{};
 ED.innerHTML='<form class="sh" id="hz2-lf" autocomplete="on"><h3>Anmelden</h3><div style="font-size:14px;color:#5c636a">Einmal eingeben. Auf Wunsch merkt sich nur dieses Gerät den Zugang.</div>'+
 '<div class="sec">1. Standort'+(a.locationBound?' <span style="font-weight:400;color:#5c636a">(nur nötig, wenn er abgefragt wird)</span>':'')+'</div><label>Standortname<input id="hz2-ln" autocomplete="off" value="'+esc(c.ln||'')+'"></label><label>Passwort<input id="hz2-lp" type="password" autocomplete="off"></label>'+
 '<div class="sec">2. Benutzer</div><label>Benutzername<input id="hz2-un" autocomplete="username" value="'+esc(c.un||'')+'"></label><label>Passwort<input id="hz2-up" type="password" autocomplete="current-password"></label>'+
-'<label class="chk"><input type="checkbox" id="hz2-rm" checked> Auf diesem Gerät merken</label>'+(err?'<div class="err">Anmeldung hat nicht geklappt. Bitte Namen und Passwörter prüfen.</div>':'')+
+'<div style="font-size:13px;color:#5c636a">Wird auf diesem Gerät gespeichert. Du gibst es nur einmal ein.</div>'+(err?'<div class="err">Anmeldung hat nicht geklappt. Bitte Namen und Passwörter prüfen.</div>':'')+
 '<div class="r"><button type="button" id="hz2-cx">Abbrechen</button><button type="submit" class="ok">Anmelden</button></div></form>';
 ED.classList.add('open');var close=function(){ED.classList.remove('open');ED.innerHTML='';};
 ED.querySelector('#hz2-cx').onclick=close;ED.onclick=function(e){if(e.target===ED)close();};
-ED.querySelector('#hz2-lf').onsubmit=function(e){e.preventDefault();var g=function(id){return ED.querySelector(id).value;},o={ln:g('#hz2-ln').trim(),lp:g('#hz2-lp'),un:g('#hz2-un').trim(),up:g('#hz2-up'),rm:ED.querySelector('#hz2-rm').checked};
+ED.querySelector('#hz2-lf').onsubmit=function(e){e.preventDefault();var g=function(id){return ED.querySelector(id).value;},o={ln:g('#hz2-ln').trim(),lp:g('#hz2-lp'),un:g('#hz2-un').trim(),up:g('#hz2-up'),rm:true};
 if(!o.lp&&c.lp&&o.ln===c.ln)o.lp=c.lp;if(!o.up&&c.up&&o.un===c.un)o.up=c.up;close();doLogin(o,true);};}
 async function run(label,fn){if(S.busy)return;if(!user()){if(creds()){await doLogin();if(!user())return;}else{loginForm();return;}}S.busy=label;H.classList.add('hz2-busy');last='';tick();try{closeDialogs();await fn();}catch(e){toast('Hat nicht geklappt: '+(e&&e.message||e));}finally{closeDialogs();S.busy='';H.classList.remove('hz2-busy');last='';tick();}}
 function wsc(){return jQuery.ba.webServiceClient;}
@@ -351,13 +354,13 @@ return {h:h,title:'Heizung',back:false};}
 function roomView(){var a=widgets(),room=S.room;cur=a;var temp=a.find(function(o){return o.t==='R'&&isTemp(o.v)&&/temp/i.test(o.d)&&!/soll/i.test(o.d);})||a.find(function(o){return o.t==='R'&&isTemp(o.v);});
 var mode=a.find(function(o){return o.t==='C'&&o.d===room;}),hs=heaters(room,a),s=hstate(hs);if(hs.length)cache[room]=s;var bl=boostLeft(room),b=boosts()[room];
 var tk=rcls(room,temp&&temp.v);var h='<div class="card hero '+tk+(s.on?' heat':'')+'" style="margin-top:4px"><div class="hrow"><span class="ic big" data-a="pic">'+icon(room)+'</span><div style="flex:1"><div class="lbl">Raumtemperatur'+(s.on?' · 🔥 heizt':'')+'</div><div class="big '+(temp?tc(temp.v):'')+'">'+(temp?tmp(temp.v):'–')+'</div></div></div><div class="pics"><button class="lnk" data-a="pic">Bild ändern</button>'+(imgs()[room]?'<button class="lnk" data-a="picdel">Bild entfernen</button>':'')+'</div>'+(hs.length?sw(s.on,'data-a="rt"',true):'<div class="note">Kein Heizpanel gefunden.</div>')+
-(s.hand?'<div class="row" style="padding:0;min-height:0;border:0"><span class="nm"><span class="badge hand">Hand</span> Von Hand fixiert</span><button data-a="auto">Automatik</button></div>':'')+'</div>';
+'<div class="mode"><span>'+(bl?'🔥 Kurz heizen bis '+hm(b.end)+' Uhr':s.hand?(s.on?'✋ Von Hand EIN · fixiert':'✋ Von Hand AUS · fixiert'):mode&&mode.h?'✋ Betriebsart von Hand: '+esc(mode.v):'🗓️ Nach Zeitplan'+(mode?' · '+esc(mode.v):'')+' · '+(s.on?'heizt':'aus'))+'</span>'+(s.hand?'<button data-a="auto">Automatik</button>':'')+'</div>'+'</div>';
 h+='<div class="card boost"><div><div style="font-size:17px;font-weight:700">🔥 Kurz heizen</div><div class="lbl">Danach wieder nach Zeitplan</div></div>';
 if(bl)h+='<div class="run"><div style="flex:1"><div style="font-size:17px;font-weight:700">Heizt bis '+hm(b.end)+' Uhr</div><div style="font-size:13px">noch '+bl+' min</div></div><button data-a="bstop" style="color:#b33e0b;font-weight:700">Stoppen</button></div>';
 else if(s.handOff)h+='<div class="note">Von Hand auf AUS fixiert. Für Kurz heizen zuerst oben auf „Automatik“ tippen.</div>';
 else{var n=now(),end=Math.min(n.sec+S.mins*60,86400);h+='<div class="step"><button data-a="bm" aria-label="15 Minuten weniger">−</button><div><b>'+S.mins+'</b><span class="lbl">Minuten</span></div><button data-a="bp" aria-label="15 Minuten mehr">+</button></div><button class="go" data-a="bgo">Starten · bis '+hm(end)+' Uhr</button>';}
 h+='</div><div class="list plink" style="margin-top:10px"><div class="row" data-a="plan"><span class="nm" style="font-weight:600;display:flex;align-items:center;gap:10px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Zeitplan dieses Raums</span><span class="chev">›</span></div></div>';
-var other=a.filter(function(o){return o.t==='C'&&!isNum(o.v)&&o.v!=='#COM'&&o!==mode;});
+var other=a.filter(function(o){return o.t==='C'&&!isNum(o.v)&&o.v!=='#COM'&&o!==mode&&hs.indexOf(o)<0&&!/freigabe/i.test(o.d);});
 h+='<h2>Status</h2><div class="list stl">'+other.map(function(o){return row(o,a.indexOf(o));}).join('')+(mode?'<div class="row" data-i="'+a.indexOf(mode)+'"><span class="nm">Betriebsart<span class="sub">'+esc(mode.v)+'</span></span><span class="chev">›</span></div>':'')+'</div>';
 return {h:h,title:nm(room),back:true};}
 function planView(){var m=model();if(!m||!m.weekdays)return {h:'<div class="muted">Lade Zeitplan …</div>',title:'Zeitplan',back:true};var dv=m.defaultValue,names=(m.states||[]).map(function(s){return s?s.name:'';});
@@ -368,7 +371,7 @@ return '<div class="day"><div class="dh"><b>'+DN[w.weekday-1]+'</b><div class="b
 var n=now(),today=n.y*10000+n.m*100+n.d,ex=(m.exceptions||[]).filter(function(e){var dd=e.date?e.date.year*10000+e.date.month*100+e.date.day:0,mm=(e.specification||'').match(/(\d{2})\.(\d{2})\.(\d{4})\s*$/);if(!dd&&mm)dd=(+mm[3])*10000+(+mm[2])*100+(+mm[1]);return dd>=today;});
 h+='<h2>Ausnahmen (Kalender)</h2><div class="list exl">'+(ex.length?ex.map(function(e){var dd=e.date&&e.date.year*10000+e.date.month*100+e.date.day===today?'Heute':esc(e.specification||'');return '<div class="row"><span class="nm" style="font-weight:600">'+dd+'<span class="sub">'+(e.phases||[]).filter(function(p){return p.value!==dv;}).map(function(p){return hm(p.startTime)+'–'+hm(p.endTime)+' '+esc(names[p.value]);}).join(', ')+'</span></span><button data-a="exdel" data-x="'+e.id+'" aria-label="Ausnahme löschen">✕</button></div>';}).join(''):'<div class="row"><span class="nm lbl">Keine aktuellen Ausnahmen</span></div>')+'</div>';
 return {h:h,title:'Zeitplan',back:true};}
-function tick(){if(!H.classList.contains('hz2-on'))return;sheets();var b,u=user();
+function tick(){hookLogin();if(!H.classList.contains('hz2-on'))return;sheets();var b,u=user();
 if(!S.busy&&!u&&creds()&&am()&&Date.now()-(S.lt||0)>30000&&!ED.classList.contains('open')){S.lt=Date.now();doLogin();return;}
 if(!S.busy){if(S.screen==='plan'&&!coreSel('scheduler'))S.screen='main';if(S.screen==='room'&&(isRoot()||!coreSel('plantview')))S.screen='main';if(S.screen==='main'&&(!coreSel('plantview')||!isRoot())&&Date.now()-S.fix>6000&&u){S.fix=Date.now();goMain();return;}}
 if(S.busy){var bz=R.querySelector('.busy');if(!bz){R.insertAdjacentHTML('beforeend','<div class="busy"><div><span class="spin"></span><span class="bt"></span></div></div>');bz=R.querySelector('.busy');}bz.querySelector('.bt').textContent=S.busy;return;}
@@ -399,5 +402,6 @@ if(a==='exdel'){var xid=+t.getAttribute('data-x');return planWrite('Lösche Ausn
 var o=cur[+t.getAttribute('data-i')];if(o)setTimeout(function(){o.n.click();setTimeout(tick,300);},0);});
 R.addEventListener('touchmove',function(e){e.stopPropagation();},{passive:true});
 BD.addEventListener('click',function(){closeDialogs();setTimeout(tick,200);});
+D.addEventListener('visibilitychange',function(){if(!D.hidden){S.lt=0;S.lf=0;last='';tick();}});
 IV=setInterval(tick,800);tick();
 })();
