@@ -214,6 +214,15 @@ html.hz2-on #hz2{background:#eef2f9}
 #hz2 .lt .ds{font-size:13px;font-weight:600;opacity:.8}
 #hz2 .lt .tg{width:auto;min-width:112px;background:rgba(255,255,255,.85)}
 #hz2 .hero .corr{background:rgba(255,255,255,.6);font-weight:600}
+#hz2 .tcard,#hz2 .tlink{background:linear-gradient(135deg,#14b8a6,#0ea5e9);box-shadow:0 8px 18px rgba(14,165,233,.25)}
+#hz2 .plan .pi{font-size:22px}
+#hz2 .seg{display:flex;gap:8px;padding:10px 12px 0}
+#hz2 .seg button{flex:1;height:42px;border-radius:21px;font-weight:700;background:#fff}
+#hz2 .seg button.sel{background:#0ea5e9;color:#fff}
+#hz2 .tchart{gap:10px}
+#hz2 .tchart svg{display:block;width:100%;height:auto}
+#hz2 .tstat{display:flex;flex-wrap:wrap;gap:8px}
+#hz2 .tstat span{background:#eef6fd;color:#0b4f7a;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700}
 `;
 var MAP={'OG Kinderzimmer1':['Kind 1 Heizpanel'],'OG Schlafzimm M&A':['M&A Heizpanel'],'OG Schlafzimm T&K':['T&K Heizpanel'],'Wohnen Essen':['Freigabe FBH1 Fenster SW','Freigabe FBH2 Fenster SO','Freigabe FBH3 Essen','Freigabe FBH4 Wohnzimmer'],'OG Badezimmer':['OG Bad Nachtspeicher'],'EG Badezimmer':['EG Bad FBH'],'OG Kind 2 Gäste':['Kind 2 Heizpanel'],'Beauty Nail Studio':['Heizpanel Büro 1','Heizpanel Büro 2'],'EG Vorzimmer':['FBH Vorzi']};
 var ALLH=[].concat.apply([],Object.keys(MAP).map(function(k){return MAP[k];}));
@@ -340,6 +349,22 @@ if(ph)ED.querySelector('#hz2-del').onclick=function(){var ds=sel.filter(same).so
 ED.querySelector('#hz2-ok').onclick=function(){var s=tsec('#hz2-s'),e=tsec('#hz2-e'),v=+ED.querySelector('#hz2-v').value;if(e===0)e=86400;if(isNaN(s)||isNaN(e)||e<=s){ED.querySelector('#hz2-er').textContent='Bitte gültige Zeiten wählen (Bis nach Von).';return;}close();
 planWrite('Speichere …',async function(id){var ds=sel.slice().sort();for(var i=0;i<ds.length;i++){var d=ds[i];if(ph&&same(d)){await call(function(err){wsc().changePhaseForDay(id,d,ph.startTime,s,e,v,err);});}else{await call(function(err){wsc().setPhaseForDay(id,d,s,e,v,err);});}}});};
 upd();}
+/* ---------- Verlauf ---------- */
+var TRP='35652609:',TR={'OG Schlafzimm T&K':'83886111','OG Kinderzimmer1':'83886101','OG Kind 2 Gäste':'83886102','OG Badezimmer':'83886109','Wohnen Essen':'83886113','EG Badezimmer':'83886108'};
+function tlog(id,st,en,rb){return new Promise(function(res,rej){var d=0;wsc().getTrendLog({trendId:id,startTime:st,endTime:en,maxNrOfLogEntries:0,refreshLogBuffer:rb},function(r){if(!d){d=1;res(r||[]);}},function(e){if(!d){d=1;rej('Fehlercode '+e);}return true;});setTimeout(function(){if(!d){d=1;res([]);}},12000);});}
+async function openTrend(room,days){var rooms=ORDER.filter(function(r){return TR[r];});room=room&&TR[room]?room:(S.trRoom||rooms[0]);days=days||S.trDays||1;await run('Lade Verlauf …',async function(){var id=TRP+TR[room],nl=Math.floor(Date.now()/1000)-new Date().getTimezoneOffset()*60,st=nl-days*86400,r;try{await tlog(id,st,nl+3600,true);}catch(e){}await W(2000);r=await tlog(id,st,nl+3600,false);if(r.length&&r[r.length-1].timeStamp<nl-7200){await W(2000);r=await tlog(id,st,nl+3600,false);}S.tr={room:room,days:days,pts:r.filter(function(x){return x.timeStamp>=st;}).map(function(x){return {t:x.timeStamp,v:+x.value};}).filter(function(p){return !isNaN(p.v);})};S.trRoom=room;S.trDays=days;S.screen='trend';R.scrollTop=0;});}
+function svgChart(pts,days){if(pts.length<2)return '<div class="muted">Keine Daten in diesem Zeitraum.</div>';var W0=340,H0=210,L=34,Rr=8,T=10,B=26,t0=pts[0].t,t1=pts[pts.length-1].t,vs=pts.map(function(p){return p.v;}),mn=Math.floor(Math.min.apply(null,vs)-0.5),mx=Math.ceil(Math.max.apply(null,vs)+0.5);if(t1<=t0)t1=t0+1;if(mx<=mn)mx=mn+1;
+var X=function(t){return L+(t-t0)/(t1-t0)*(W0-L-Rr);},Y=function(v){return T+(mx-v)/(mx-mn)*(H0-T-B);};
+var d=pts.map(function(p,i){return (i?'L':'M')+X(p.t).toFixed(1)+','+Y(p.v).toFixed(1);}).join(''),g='',ys=Math.max(1,Math.ceil((mx-mn)/4));
+for(var y=mn;y<=mx;y+=ys){g+='<line x1="'+L+'" x2="'+(W0-Rr)+'" y1="'+Y(y).toFixed(1)+'" y2="'+Y(y).toFixed(1)+'" stroke="#e6e9ef"/><text x="'+(L-6)+'" y="'+(Y(y)+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="#6a6f75">'+y+'°</text>';}
+var step=days<=1?6*3600:days<=7?86400:5*86400,xl='';for(var t=Math.ceil(t0/step)*step;t<=t1;t+=step){var dt=new Date(t*1000),lab=days<=1?('0'+dt.getUTCHours()).slice(-2)+':00':days<=7?DN[(dt.getUTCDay()+6)%7]:dt.getUTCDate()+'.'+(dt.getUTCMonth()+1)+'.';xl+='<line x1="'+X(t).toFixed(1)+'" x2="'+X(t).toFixed(1)+'" y1="'+T+'" y2="'+(H0-B)+'" stroke="#f0f2f5"/><text x="'+X(t).toFixed(1)+'" y="'+(H0-8)+'" text-anchor="middle" font-size="10" fill="#6a6f75">'+lab+'</text>';}
+return '<svg viewBox="0 0 '+W0+' '+H0+'" role="img" aria-label="Temperaturverlauf">'+xl+g+'<path d="'+d+'L'+X(t1).toFixed(1)+','+(H0-B)+'L'+X(t0).toFixed(1)+','+(H0-B)+'Z" fill="rgba(14,165,233,.14)"/><path d="'+d+'" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linejoin="round"/></svg>';}
+function trendView(){var tr=S.tr;if(!tr)return {h:'<div class="muted">Lade Verlauf …</div>',title:'Verlauf',back:true};var rooms=ORDER.filter(function(r){return TR[r];}),pts=tr.pts,vs=pts.map(function(p){return p.v;}),f=function(x){return x.toFixed(1).replace('.',',');};
+var h='<div style="padding:0 12px"><select id="hz2-trr" class="rsel">'+rooms.map(function(r){return '<option value="'+esc(r)+'"'+(r===tr.room?' selected':'')+'>'+esc(nm(r))+'</option>';}).join('')+'</select></div>';
+h+='<div class="seg">'+[[1,'24 Std'],[7,'7 Tage'],[30,'30 Tage']].map(function(x){return '<button data-a="trd" data-d="'+x[0]+'"'+(tr.days===x[0]?' class="sel"':'')+'>'+x[1]+'</button>';}).join('')+'</div>';
+h+='<div class="card tchart">'+(vs.length?'<div class="tstat"><span>Zuletzt '+f(vs[vs.length-1])+' °C</span><span>Min '+f(Math.min.apply(null,vs))+'</span><span>Max '+f(Math.max.apply(null,vs))+'</span><span>Ø '+f(vs.reduce(function(s,x){return s+x;},0)/vs.length)+'</span></div>':'')+svgChart(pts,tr.days)+'</div>';
+h+='<div class="lbl" style="margin:8px 16px">Raumtemperatur, stündlich vom Siemens-Panel aufgezeichnet.</div>';
+return {h:h,title:'Verlauf',back:true};}
 /* ---------- Rendering ---------- */
 function sheets(){var dl=[].slice.call(D.querySelectorAll('.ui-widget-dialog')).filter(function(d){return vis(d)&&!R.contains(d);});dl.forEach(function(d){d.classList.add('hz2-sheet');});
 var pw=[].slice.call(D.querySelectorAll('input[type=password]')).filter(function(x){return vis(x)&&!ED.contains(x);})[0];if(pw){var c=pw;while(c&&c!==D.body&&![].some.call(c.querySelectorAll('a,button,input[type=button]'),function(b){return vis(b)&&/^\s*OK\s*$/i.test(b.textContent||b.value||'');}))c=c.parentElement;if(c&&c!==D.body){c.classList.add('hz2-sheet');dl.push(c);}}
@@ -352,6 +377,7 @@ var rooms=a.filter(function(o){return o.t==='L'&&HIDE.indexOf(o.d)<0;}).sort(fun
 var info=a.filter(function(o){return o.t!=='L'&&ro(o)&&o.d&&!/mieter/i.test(o.d);}).sort(function(x,y){return cord(x.d)-cord(y.d);});
 if(info.length)h+='<div class="chips">'+info.map(function(o){var k=chipK(o.d);return '<div class="chip '+k[0]+'"><span class="ce">'+k[1]+'</span><span>'+esc(cnm(o.d))+'<b>'+esc(tr(o.v))+'</b></span></div>';}).join('')+'</div>';
 h+='<div class="plan" data-a="plan"><span class="pi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span><span style="flex:1"><b>Zeitplan</b><small>Wochenprogramm &amp; Ausnahmen</small></span><span class="chev" style="color:#fff">›</span></div>';
+h+='<div class="plan tcard" data-a="trend"><span class="pi">📈</span><span style="flex:1"><b>Verlauf</b><small>Temperaturen der letzten Tage</small></span><span class="chev" style="color:#fff">›</span></div>';
 var lt=a.find(function(o){return o.t==='C'&&/haust(ü|ue)re? licht/i.test(o.d||'');});if(lt){var lon=isOn(lt.v);h+='<div class="lt'+(lon?' on':'')+'" data-a="light" aria-pressed="'+lon+'"><span class="ic">💡</span><div style="flex:1"><div class="dn">Eingangslicht</div><div class="ds">'+(lon?'An':'Aus')+(lt.h?' · von Hand':'')+'</div></div><span class="tg '+(lon?'on':'off')+'"><span>'+(lon?'AN':'AUS')+'</span><span class="trk"><i></i></span></span></div>';}
 h+='<h2>Räume</h2><div class="rgrid">'+rooms.map(function(o,i){var names=MAP[o.d]||[],live=a.filter(function(x){return x.t==='C'&&names.indexOf(x.d)>=0;}),s=live.length&&live.length>=names.length?hstate(live):(cache[o.d]&&Date.now()-cache[o.d].t<600000?cache[o.d]:{on:!/^aus$/i.test(o.v),hand:false}),bl=boostLeft(o.d),k=rcls(o.d,o.e);
 var st=bl?'Kurz heizen · noch '+bl+' min':(s.on?'Heizt':'Aus')+(s.hand?' · von Hand':'');
@@ -368,7 +394,7 @@ h+='<div class="card boost"><div><div style="font-size:17px;font-weight:700">�
 if(bl)h+='<div class="run"><div style="flex:1"><div style="font-size:17px;font-weight:700">Heizt bis '+hm(b.end)+' Uhr</div><div style="font-size:13px">noch '+bl+' min</div></div><button data-a="bstop" style="color:#b33e0b;font-weight:700">Stoppen</button></div>';
 else if(s.handOff)h+='<div class="note">Von Hand auf AUS fixiert. Für Kurz heizen zuerst oben auf „Automatik“ tippen.</div>';
 else{var n=now(),end=Math.min(n.sec+S.mins*60,86400);h+='<div class="step"><button data-a="bm" aria-label="15 Minuten weniger">−</button><div><b>'+S.mins+'</b><span class="lbl">Minuten</span></div><button data-a="bp" aria-label="15 Minuten mehr">+</button></div><button class="go" data-a="bgo">Starten · bis '+hm(end)+' Uhr</button>';}
-h+='</div><div class="list plink" style="margin-top:10px"><div class="row" data-a="plan"><span class="nm" style="font-weight:600;display:flex;align-items:center;gap:10px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Zeitplan dieses Raums</span><span class="chev">›</span></div></div>';
+h+='</div><div class="list plink" style="margin-top:10px"><div class="row" data-a="plan"><span class="nm" style="font-weight:600;display:flex;align-items:center;gap:10px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Zeitplan dieses Raums</span><span class="chev">›</span></div></div>'+(TR[room]?'<div class="list plink tlink" style="margin-top:10px"><div class="row" data-a="trend"><span class="nm" style="font-weight:600">📈 Verlauf dieses Raums</span><span class="chev">›</span></div></div>':'');
 var other=a.filter(function(o){return o.t==='C'&&!isNum(o.v)&&o.v!=='#COM'&&o!==mode&&hs.indexOf(o)<0&&!/freigabe/i.test(o.d);});
 h+='<h2>Status</h2><div class="list stl">'+other.map(function(o){return row(o,a.indexOf(o));}).join('')+(mode?'<div class="row" data-i="'+a.indexOf(mode)+'"><span class="nm">Betriebsart<span class="sub">'+esc(mode.v)+'</span></span><span class="chev">›</span></div>':'')+'</div>';
 return {h:h,title:nm(room),back:true};}
@@ -384,11 +410,11 @@ function tick(){hookLogin();if(!H.classList.contains('hz2-on'))return;sheets();v
 if(!S.busy&&!u&&creds()&&am()&&Date.now()-(S.lt||0)>30000&&!ED.classList.contains('open')){S.lt=Date.now();doLogin();return;}
 if(!S.busy){if(S.screen==='plan'&&!coreSel('scheduler'))S.screen='main';if(S.screen==='room'&&(isRoot()||!coreSel('plantview')))S.screen='main';if(S.screen==='main'&&(!coreSel('plantview')||!isRoot())&&Date.now()-S.fix>6000&&u){S.fix=Date.now();goMain();return;}}
 if(S.busy){var bz=R.querySelector('.busy');if(!bz){R.insertAdjacentHTML('beforeend','<div class="busy"><div><span class="spin"></span><span class="bt"></span></div></div>');bz=R.querySelector('.busy');}bz.querySelector('.bt').textContent=S.busy;return;}
-if(!widgets().length&&S.screen!=='plan')b={h:'<div class="muted">Lade Anlage …</div>',title:'Heizung',back:false};else b=S.screen==='plan'?planView():S.screen==='room'?roomView():mainView();
+if(!widgets().length&&S.screen!=='plan'&&S.screen!=='trend')b={h:'<div class="muted">Lade Anlage …</div>',title:'Heizung',back:false};else b=S.screen==='trend'?trendView():S.screen==='plan'?planView():S.screen==='room'?roomView():mainView();
 var hd='<header>'+(b.back?'<button class="bk" data-a="back" aria-label="Zurück">‹</button>':'')+'<h1>'+esc(b.title)+'</h1><button data-a="orig">Original</button></header>';
 if(!u)hd+='<div class="warn"><span>Nicht angemeldet – nur Anzeige.</span><button data-a="login">Anmelden</button></div>';
 var html=hd+b.h+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'');
-if(html!==last){var sy=R.scrollTop;R.innerHTML=html;R.scrollTop=sy;last=html;var rs=R.querySelector('#hz2-room');if(rs)rs.onchange=function(){openPlan(rs.value);};}}
+if(html!==last){var sy=R.scrollTop;R.innerHTML=html;R.scrollTop=sy;last=html;var rs=R.querySelector('#hz2-room');if(rs)rs.onchange=function(){openPlan(rs.value);};var trs=R.querySelector('#hz2-trr');if(trs)trs.onchange=function(){openTrend(trs.value,S.trDays);};}}
 R.addEventListener('click',function(e){e.stopPropagation();var t=e.target.closest('[data-a],[data-i]');if(!t||S.busy)return;var a=t.getAttribute('data-a'),r=+t.getAttribute('data-r');
 if(a==='orig')return window.__hz2.toggle();
 if(a==='light'){var lo=t.getAttribute('aria-pressed')==='true';return run(lo?'Licht aus …':'Licht an …',async function(){await toPlant();var o=widgets().find(function(x){return x.t==='C'&&/haust(ü|ue)re? licht/i.test(x.d||'');});if(!o)throw 'Licht nicht gefunden';await cmd(o.d,lo?'off':'on');await W(800);});}
@@ -396,7 +422,9 @@ if(a==='pic'){PI.click();return;}
 if(a==='picdel'){var al=imgs();delete al[S.room];try{localStorage.setItem('hz2_img',JSON.stringify(al));}catch(x){}last='';return tick();}
 if(a==='login'){if(creds()){S.lt=Date.now();doLogin();}else loginForm();return;}
 if(a==='forget'){try{localStorage.removeItem('hz2_login');}catch(x){}toast('Gespeicherter Zugang gelöscht.');return;}
-if(a==='back'){if(S.screen==='plan'&&S.room&&S.planRoom===S.room)return openRoom(S.room);return goMain();}
+if(a==='back'){if(S.screen==='trend'&&S.trFrom==='room'&&S.room)return openRoom(S.room);if(S.screen==='plan'&&S.room&&S.planRoom===S.room)return openRoom(S.room);return goMain();}
+if(a==='trend'){S.trFrom=S.screen;return openTrend(S.screen==='room'?S.room:null,null);}
+if(a==='trd')return openTrend(S.tr&&S.tr.room,+t.getAttribute('data-d'));
 if(a==='room')return openRoom(S.rooms[r]);
 if(a==='tt'){var rn=S.rooms[r],on=t.getAttribute('aria-pressed')==='true';return switchRoom(rn,on?'off':'on',false);}
 if(a==='rt')return switchRoom(S.room,t.getAttribute('aria-pressed')==='true'?'off':'on',true).then(function(){S.screen='room';});
