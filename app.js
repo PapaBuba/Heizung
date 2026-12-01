@@ -200,6 +200,8 @@ html.hz2-on #hz2{background:#eef2f9}
 #hz2 .wk .add{background:#fff!important}
 #hz2 .exl{background:#fff6d6}
 #hz2 .exl .row{border-top-color:#f3e6b0}
+#hz2-ed .all{width:100%;margin-top:8px;height:42px;background:#efeafd;color:#5f3dc4;font-weight:700;box-shadow:none;font-size:14px}
+#hz2-ed .days button.sel{background:#7c5ce0;color:#fff}
 `;
 var MAP={'OG Kinderzimmer1':['Kind 1 Heizpanel'],'OG Schlafzimm M&A':['M&A Heizpanel'],'OG Schlafzimm T&K':['T&K Heizpanel'],'Wohnen Essen':['Freigabe FBH1 Fenster SW','Freigabe FBH2 Fenster SO','Freigabe FBH3 Essen','Freigabe FBH4 Wohnzimmer'],'OG Badezimmer':['OG Bad Nachtspeicher'],'EG Badezimmer':['EG Bad FBH'],'OG Kind 2 Gäste':['Kind 2 Heizpanel'],'Beauty Nail Studio':['Heizpanel Büro 1','Heizpanel Büro 2'],'EG Vorzimmer':['FBH Vorzi']};
 var ALLH=[].concat.apply([],Object.keys(MAP).map(function(k){return MAP[k];}));
@@ -304,17 +306,21 @@ async function goMain(){await run('Lade Übersicht …',async function(){await t
 async function planWrite(label,fn){await run(label,async function(){await toPlan(S.planRoom);var v=svw(),m=model(),id=v.getCurrentSchedulerId(),before=JSON.stringify(m.weekdays)+JSON.stringify((m.exceptions||[]).map(function(e){return e.id;}));await fn(id,m);await until(function(){var mm=model();return mm&&(JSON.stringify(mm.weekdays)+JSON.stringify((mm.exceptions||[]).map(function(e){return e.id;})))!==before;},5000);S.screen='plan';});}
 /* ---------- Editor ---------- */
 function openEditor(day,ph){var m=model();if(!m)return;var opts='';(m.states||[]).forEach(function(s,i){if(s&&i!==m.defaultValue)opts+='<option value="'+i+'"'+((ph?ph.value===i:i===comfort(m))?' selected':'')+'>'+esc(s.name)+'</option>';});
-var sel=[day];ED.innerHTML='<div class="sh"><h3>'+(ph?'Zeit ändern':'Heizzeit hinzufügen')+'</h3>'+(ph?'<div style="font-weight:600">'+DN[day-1]+'</div>':'<div><div style="font-size:14px;color:#5c636a;margin-bottom:6px">Tage</div><div class="days">'+DN.map(function(n,i){return '<button data-d="'+(i+1)+'"'+(i+1===day?' class="sel"':'')+'>'+n+'</button>';}).join('')+'</div></div>')+
+var dv=m.defaultValue,same=function(d){var w=m.weekdays.find(function(x){return x.weekday===d;});return !!(ph&&w&&(w.phases||[]).some(function(p){return p.value!==dv&&p.startTime===ph.startTime&&p.endTime===ph.endTime;}));},alls=[1,2,3,4,5,6,7].filter(same),sel=[day];
+ED.innerHTML='<div class="sh"><h3>'+(ph?'Zeit ändern':'Heizzeit hinzufügen')+'</h3><div><div style="font-size:14px;color:#5c636a;margin-bottom:6px">Tage</div><div class="days">'+DN.map(function(n,i){return '<button data-d="'+(i+1)+'">'+n+'</button>';}).join('')+'</div>'+(ph&&alls.length>1?'<button class="all" id="hz2-all">Alle Tage mit '+hm(ph.startTime)+'–'+hm(ph.endTime)+' wählen ('+alls.length+')</button>':'')+'</div>'+
 '<div class="r"><label>Von<input type="time" id="hz2-s" step="300" value="'+(ph?hm(ph.startTime):'06:00')+'"></label><label>Bis<input type="time" id="hz2-e" step="300" value="'+(ph?hm(ph.endTime%86400):'08:00')+'"></label></div>'+
 '<label>Betrieb<select id="hz2-v">'+opts+'</select></label><div class="err" id="hz2-er"></div><div class="r">'+(ph?'<button class="del" id="hz2-del">Löschen</button>':'')+'<button id="hz2-cx">Abbrechen</button><button class="ok" id="hz2-ok">Speichern</button></div></div>';
 ED.classList.add('open');
-ED.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){var d=+b.getAttribute('data-d'),i=sel.indexOf(d);if(i>=0){if(sel.length>1){sel.splice(i,1);b.classList.remove('sel');}}else{sel.push(d);b.classList.add('sel');}};});
+var upd=function(){ED.querySelectorAll('[data-d]').forEach(function(b){b.classList.toggle('sel',sel.indexOf(+b.getAttribute('data-d'))>=0);});var dl=ED.querySelector('#hz2-del'),nd=sel.filter(same).length;if(dl)dl.textContent=nd>1?'Löschen ('+nd+' Tage)':'Löschen';ED.querySelector('#hz2-ok').textContent=sel.length>1?'Speichern ('+sel.length+' Tage)':'Speichern';};
+ED.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){var d=+b.getAttribute('data-d'),i=sel.indexOf(d);if(i>=0){if(sel.length>1)sel.splice(i,1);}else sel.push(d);upd();};});
+var ab=ED.querySelector('#hz2-all');if(ab)ab.onclick=function(){sel=alls.slice();upd();};
 var close=function(){ED.classList.remove('open');ED.innerHTML='';};
 ED.querySelector('#hz2-cx').onclick=close;ED.onclick=function(e){if(e.target===ED)close();};
 var tsec=function(id){var v=(ED.querySelector(id).value||'').split(':');return v.length<2?NaN:(+v[0])*3600+(+v[1])*60;};
-if(ph)ED.querySelector('#hz2-del').onclick=function(){close();planWrite('Lösche …',async function(id){await call(function(err){wsc().deletePhaseForDay(id,day,ph.startTime,err);});});};
+if(ph)ED.querySelector('#hz2-del').onclick=function(){var ds=sel.filter(same).sort();if(!ds.length){ED.querySelector('#hz2-er').textContent='An den gewählten Tagen gibt es diese Zeit nicht.';return;}close();planWrite('Lösche …',async function(id){for(var i=0;i<ds.length;i++){var d=ds[i];await call(function(err){wsc().deletePhaseForDay(id,d,ph.startTime,err);});}});};
 ED.querySelector('#hz2-ok').onclick=function(){var s=tsec('#hz2-s'),e=tsec('#hz2-e'),v=+ED.querySelector('#hz2-v').value;if(e===0)e=86400;if(isNaN(s)||isNaN(e)||e<=s){ED.querySelector('#hz2-er').textContent='Bitte gültige Zeiten wählen (Bis nach Von).';return;}close();
-planWrite('Speichere …',async function(id){if(ph){await call(function(err){wsc().changePhaseForDay(id,day,ph.startTime,s,e,v,err);});}else{sel.sort();for(var i=0;i<sel.length;i++){await call(function(err){wsc().setPhaseForDay(id,sel[i],s,e,v,err);});}}});};}
+planWrite('Speichere …',async function(id){var ds=sel.slice().sort();for(var i=0;i<ds.length;i++){var d=ds[i];if(ph&&same(d)){await call(function(err){wsc().changePhaseForDay(id,d,ph.startTime,s,e,v,err);});}else{await call(function(err){wsc().setPhaseForDay(id,d,s,e,v,err);});}}});};
+upd();}
 /* ---------- Rendering ---------- */
 function sheets(){var dl=[].slice.call(D.querySelectorAll('.ui-widget-dialog')).filter(function(d){return vis(d)&&!R.contains(d);});dl.forEach(function(d){d.classList.add('hz2-sheet');});
 var pw=[].slice.call(D.querySelectorAll('input[type=password]')).filter(function(x){return vis(x)&&!ED.contains(x);})[0];if(pw){var c=pw;while(c&&c!==D.body&&![].some.call(c.querySelectorAll('a,button,input[type=button]'),function(b){return vis(b)&&/^\s*OK\s*$/i.test(b.textContent||b.value||'');}))c=c.parentElement;if(c&&c!==D.body){c.classList.add('hz2-sheet');dl.push(c);}}
