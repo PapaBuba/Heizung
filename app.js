@@ -211,6 +211,10 @@ function nm(n){return NM[n]||n;}
 function tcls(v){var t=parseFloat(v);return isNaN(t)?'t-m':t<18?'t-c':t>=21?'t-w':'t-m';}
 function imgs(){try{return JSON.parse(localStorage.getItem('hz2_img')||'{}');}catch(e){return{};}}
 function icon(n){var p=imgs()[n];return p?'<img src="'+p+'" alt="">':ico(n);}
+function cord(n){return /gollackner/i.test(n)?0:/au(ss|ß)en/i.test(n)?1:/sonne/i.test(n)?2:/strom/i.test(n)?3:9;}
+function cnm(n){return /gollackner/i.test(n)?'Heizleistung Haus':n;}
+var DNM={'Kind 1 Heizpanel':'Heizpanel Zimmer DA','Kind 2 Heizpanel':'Heizpanel Zimmer Ismail','T&K Heizpanel':'Heizpanel SZ & Büro','M&A Heizpanel':'Heizpanel Kleiderzimmer'};
+function dn(n){return DNM[n]||n;}
 var HIDE=['Beauty Nail Studio'];
 var ORDER=['OG Schlafzimm T&K','OG Kinderzimmer1','OG Kind 2 Gäste','OG Badezimmer','OG Schlafzimm M&A','Wohnen Essen','EG Badezimmer','EG Vorzimmer'];
 function ordr(n){var i=ORDER.indexOf(n);return i<0?99:i;}
@@ -327,11 +331,11 @@ var pw=[].slice.call(D.querySelectorAll('input[type=password]')).filter(function
 dl.forEach(function(d){for(var p=d.parentElement;p&&p!==D.body;p=p.parentElement)if(getComputedStyle(p).zIndex!=='auto')p.classList.add('hz2-lift');});
 D.querySelectorAll('.selection-whole-list').forEach(function(l){l.classList.toggle('hz2-list',vis(l));});H.classList.toggle('hz2-dlg',dl.length>0&&!S.busy);}
 function sw(on,attr,big){return '<button class="sw '+(on?'on':'off')+(big?' big-sw':'')+'" '+attr+' aria-pressed="'+on+'">'+(big?'<span style="text-align:left"><span class="lbl" style="display:block;color:inherit">Heizung</span><span style="font-size:20px">'+(on?'AN':'AUS')+'</span></span>':(on?'AN':'AUS'))+'<span class="trk"><i></i></span></button>';}
-function row(o,i){return '<div class="row" data-i="'+i+'"><span class="nm">'+esc(o.d||'Wert')+(o.h?' <span class="badge hand">Hand</span>':'')+'</span><span class="pill '+(isOn(o.v)?'on':'')+'">'+esc(tr(o.v))+'</span><span class="chev">›</span></div>';}
+function row(o,i){return '<div class="row" data-i="'+i+'"><span class="nm">'+esc(dn(o.d)||'Wert')+(o.h?' <span class="badge hand">Hand</span>':'')+'</span><span class="pill '+(isOn(o.v)?'on':'')+'">'+esc(tr(o.v))+'</span><span class="chev">›</span></div>';}
 function mainView(){var a=widgets();a=a.some(function(o){return !o.d;})?pair(a):a;cur=a;var h='',ro=function(o){return o.t==='R'||(o.t==='C'&&isNum(o.v)&&!isTemp(o.v));};
 var rooms=a.filter(function(o){return o.t==='L'&&HIDE.indexOf(o.d)<0;}).sort(function(x,y){return ordr(x.d)-ordr(y.d);});S.rooms=rooms.map(function(o){return o.d;});
-var info=a.filter(function(o){return o.t!=='L'&&ro(o)&&o.d;});
-if(info.length)h+='<div class="chips">'+info.map(function(o){var k=chipK(o.d);return '<div class="chip '+k[0]+'"><span class="ce">'+k[1]+'</span><span>'+esc(o.d)+'<b>'+esc(tr(o.v))+'</b></span></div>';}).join('')+'</div>';
+var info=a.filter(function(o){return o.t!=='L'&&ro(o)&&o.d&&!/mieter/i.test(o.d);}).sort(function(x,y){return cord(x.d)-cord(y.d);});
+if(info.length)h+='<div class="chips">'+info.map(function(o){var k=chipK(o.d);return '<div class="chip '+k[0]+'"><span class="ce">'+k[1]+'</span><span>'+esc(cnm(o.d))+'<b>'+esc(tr(o.v))+'</b></span></div>';}).join('')+'</div>';
 h+='<div class="plan" data-a="plan"><span class="pi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span><span style="flex:1"><b>Zeitplan</b><small>Wochenprogramm &amp; Ausnahmen</small></span><span class="chev" style="color:#fff">›</span></div>';
 h+='<h2>Räume</h2><div class="rgrid">'+rooms.map(function(o,i){var names=MAP[o.d]||[],live=a.filter(function(x){return x.t==='C'&&names.indexOf(x.d)>=0;}),s=live.length&&live.length>=names.length?hstate(live):(cache[o.d]&&Date.now()-cache[o.d].t<600000?cache[o.d]:{on:!/^aus$/i.test(o.v),hand:false}),bl=boostLeft(o.d),k=tcls(o.e);
 var st=bl?'Kurz heizen · noch '+bl+' min':(s.on?'Heizt':'Aus')+(s.hand?' · von Hand':'');
