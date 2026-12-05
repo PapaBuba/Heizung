@@ -249,6 +249,16 @@ html.hz2-on #hz2{background:#eef2f9}
 #hz2 .chip.lift{box-shadow:0 6px 14px rgba(20,30,60,.22)!important}
 html.hz2-drag #hz2 [data-a]:active,html.hz2-drag #hz2 [data-i]:active{opacity:1}
 html.hz2-drag #hz2,html.hz2-drag #hz2 *{cursor:grabbing!important}
+#hz2 .rt.t-l,#hz2 .hero.t-l{background:linear-gradient(150deg,#ece6ff,#d2c6ff)}
+#hz2 .rt.t-t,#hz2 .hero.t-t{background:linear-gradient(150deg,#d4f5f1,#a8e7df)}
+#hz2 .rt.t-g,#hz2 .hero.t-g{background:linear-gradient(150deg,#eef0f4,#d7dce4)}
+#hz2 .sws{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+#hz2 .sws button{width:38px!important;height:38px!important;min-width:0!important;border-radius:19px!important;padding:0!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 1px 4px rgba(20,30,60,.18)!important}
+#hz2 .sws button.sel{box-shadow:0 0 0 3px #1b1c1f!important}
+#hz2 .sws .std{width:auto!important;padding:0 14px!important;font-size:13px!important;font-weight:600;background:rgba(255,255,255,.8)!important;color:#1b1c1f}
+#hz2 .sws .t-m{background:linear-gradient(150deg,#d2f3df,#a9e2c3)!important}#hz2 .sws .t-y{background:linear-gradient(150deg,#fff4c7,#ffe08a)!important}#hz2 .sws .t-p{background:linear-gradient(150deg,#ffe3ee,#ffc4da)!important}#hz2 .sws .t-c{background:linear-gradient(150deg,#d3e5ff,#aecdff)!important}
+#hz2 .sws .t-w{background:linear-gradient(150deg,#ffe1cb,#ffc39c)!important}#hz2 .sws .t-l{background:linear-gradient(150deg,#ece6ff,#d2c6ff)!important}#hz2 .sws .t-t{background:linear-gradient(150deg,#d4f5f1,#a8e7df)!important}#hz2 .sws .t-g{background:linear-gradient(150deg,#eef0f4,#d7dce4)!important}
+#hz2 .ver{text-align:center;font-size:11px;color:#8a9099;margin:10px 0 28px}
 #hz2 .ohint{text-align:center;margin:16px 16px 0;font-size:12px;color:#6b7280}
 #hz2 .ohint button{background:none;border:0;box-shadow:none;padding:6px 8px;font-size:13px;color:#4f6ef7;font-weight:600}
 `;
@@ -263,7 +273,9 @@ function icon(n){var p=imgs()[n];return p?'<img src="'+p+'" alt="">':ico(n);}
 function cord(n){return /gollackner/i.test(n)?0:/au(ss|ß)en/i.test(n)?1:/sonne/i.test(n)?2:/strom/i.test(n)?3:9;}
 function cnm(n){return /gollackner/i.test(n)?'Heizleistung Haus':/au(ss|ß)en/i.test(n)?'Temperatur':n;}
 var RC={'OG Schlafzimm T&K':'t-m','OG Kinderzimmer1':'t-y','OG Kind 2 Gäste':'t-y','OG Schlafzimm M&A':'t-p','Wohnen Essen':'t-p','OG Badezimmer':'t-c','EG Badezimmer':'t-c','EG Vorzimmer':'t-w'};
-function rcls(n,v){return RC[n]||tcls(v);}
+function cols(){try{return JSON.parse(localStorage.getItem('hz2_col')||'{}')||{};}catch(e){return {};}}
+var SWS=[['t-m','Grün'],['t-y','Gelb'],['t-p','Rosa'],['t-c','Blau'],['t-w','Pfirsich'],['t-l','Lila'],['t-t','Türkis'],['t-g','Grau']];
+function rcls(n,v){return cols()[n]||RC[n]||tcls(v);}
 var DNM={'Kind 1 Heizpanel':'Heizpanel Zimmer DA','Kind 2 Heizpanel':'Heizpanel Zimmer Ismail','T&K Heizpanel':'Heizpanel SZ & Büro','M&A Heizpanel':'Heizpanel Kleiderzimmer'};
 function dn(n){return DNM[n]||n;}
 var HIDE=['Beauty Nail Studio'];
@@ -281,7 +293,9 @@ var PI=D.createElement('input');PI.type='file';PI.accept='image/*';PI.style.disp
 PI.onchange=function(){var f=PI.files&&PI.files[0],room=S.room;if(!f||!room){PI.value='';return;}var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,s,cx,cy;if(h>w*1.15){s=w*0.64;cx=w/2;cy=h*0.41;}else{s=Math.min(w,h);cx=w/2;cy=h/2;}var x=Math.max(0,Math.min(w-s,cx-s/2)),y=Math.max(0,Math.min(h-s,cy-s/2)),c=D.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(im,x,y,s,s,0,0,160,160);var all=imgs();all[room]=c.toDataURL('image/jpeg',0.85);try{localStorage.setItem('hz2_img',JSON.stringify(all));toast('Bild gespeichert.');}catch(e){toast('Bild konnte nicht gespeichert werden.');}};im.src=rd.result;};rd.readAsDataURL(f);PI.value='';};
 H.classList.add('hz2-on');vp();
 var S={screen:'main',room:'',busy:'',toast:'',mins:15,rooms:[],planRoom:'',fix:0};
-var cache={},cur=[],last='',tT=0;
+var VER=18,APPV=/; wv\)/.test(navigator.userAgent);
+var cache=(function(){try{return JSON.parse(localStorage.getItem('hz2_hs')||'{}')||{};}catch(e){return {};}})(),cur=[],last='',tT=0;
+function saveCache(){try{localStorage.setItem('hz2_hs',JSON.stringify(cache));}catch(e){}}
 window.__hz2={form:function(){loginForm();},toggle:function(){H.classList.toggle('hz2-on');vp();last='';tick();},stop:function(){clearInterval(IV);H.classList.remove('hz2-on','hz2-dlg','hz2-busy');vp();[R,BD,ED,F,st,PI].forEach(function(e){e.remove();});window.__hz2=null;}};
 var IV=0;
 F.onclick=window.__hz2.toggle;
@@ -358,7 +372,7 @@ setBoost(room,{id:eid,start:start,end:end,y:n.y,m:n.m,d:n.d,until:Date.now()+(en
 async function stopBoost(room){var b=boosts()[room];if(!b){return;}await run('Stoppe …',async function(){await toPlan(room);var v=svw(),m=model(),id=v.getCurrentSchedulerId();var ex=(m.exceptions||[]).find(function(e){return e.id===b.id;});
 if(ex){if((ex.phases||[]).length<=1)await call(function(err){wsc().deleteSpecialEvent(id,ex.id,err);});else await call(function(err){wsc().deletePhaseForSpecialEvent(id,ex.id,b.start,err);});}
 setBoost(room,null);await W(800);await toRoom(room);});}
-async function openRoom(room){S.room=room;await run('Öffne '+nm(room)+' …',async function(){await toRoom(room);S.screen='room';R.scrollTop=0;});S.rtrOpen=false;}
+async function openRoom(room){S.room=room;S.colOpen=false;await run('Öffne '+nm(room)+' …',async function(){await toRoom(room);S.screen='room';R.scrollTop=0;});S.rtrOpen=false;}
 async function loadRoomTrend(room,days){if(!TRM[room])return;S.rtrL=1;last='';try{var id=TRP+TRM[room],nl=Math.floor(Date.now()/1000)-new Date().getTimezoneOffset()*60,st=nl-days*86400,r;try{await tlog(id,st,nl+3600,true);}catch(e){}await W(2000);r=await tlog(id,st,nl+3600,false);if(r.length&&r[r.length-1].timeStamp<nl-7200){await W(2000);r=await tlog(id,st,nl+3600,false);}S.rtr={room:room,days:days,at:Date.now(),pts:r.filter(function(x){return x.timeStamp>=st;}).map(function(x){return {t:x.timeStamp,v:+x.value};}).filter(function(p){return !isNaN(p.v);})};}catch(e){S.rtr={room:room,days:days,at:Date.now(),pts:[]};}S.rtrDays=days;S.rtrL=0;last='';tick();}
 
 async function openPlan(room){room=room||S.planRoom||S.room||S.rooms[0];if(!room)return;await run('Lade Zeitplan …',async function(){await toPlan(room);S.planRoom=room;S.screen='plan';R.scrollTop=0;});}
@@ -433,10 +447,11 @@ var dev=a.filter(function(o){return o.t==='C'&&!ro(o)&&o.d&&ALLH.indexOf(o.d)<0&
 if(dev.length)h+='<h2>Weitere Geräte</h2><div class="dgrid" data-g="d">'+dev.map(function(o){var on=isOn(o.v);return '<div class="dt'+(on?' on':'')+'" data-k="'+esc(o.d)+'" data-i="'+a.indexOf(o)+'"><span class="ic">'+dico(o.d)+'</span><div class="dn">'+esc(o.d)+'</div><div class="ds">'+esc(tr(o.v))+(o.h?' · Hand':'')+'</div></div>';}).join('')+'</div>';
 var oz=ords();h+=(oz.r||oz.d||oz.c)?'<div class="ohint"><button data-a="ordreset">Reihenfolge zurücksetzen</button></div>':'<div class="ohint">Tipp: Kachel gedrückt halten und ziehen, um sie zu verschieben.</div>';
 var cz=creds();if(cz)h+='<div class="lbl" style="text-align:center;margin-top:18px">Gespeichert: Standort '+(cz.ln&&cz.lp?'✓':'–')+' · Benutzer '+(cz.un&&cz.up?'✓':'–')+'</div><button class="forget" style="margin-top:6px" data-a="forget">Gespeicherten Zugang löschen</button>';
+h+='<div class="ver">Version '+VER+'</div>';
 return {h:h,title:'Heizung',back:false,hx:hx};}
 function roomView(){var a=widgets(),room=S.room;cur=a;var temp=a.find(function(o){return o.t==='R'&&isTemp(o.v)&&/temp/i.test(o.d)&&!/soll/i.test(o.d);})||a.find(function(o){return o.t==='R'&&isTemp(o.v);});
-var mode=a.find(function(o){return o.t==='C'&&o.d===room;}),hs=heaters(room,a),s=hstate(hs);if(hs.length)cache[room]=s;var bl=boostLeft(room),b=boosts()[room];
-var ko=a.find(function(o){return /sollwertkor/i.test(o.d);}),kt=a.find(function(o){return /tag komfort/i.test(o.d);}),kv=ko?parseFloat(ko.v):NaN,tv=kt?parseFloat(kt.v):NaN,f1=function(x){return (x<0?'−':'')+Math.abs(x).toFixed(1).replace('.',',');},corr=isNaN(kv)||Math.abs(kv)<0.5?'':'<span class="cp">🎚️ '+(kv>0?'+':'')+f1(kv)+'°</span>';var tk=rcls(room,temp&&temp.v);var h='<div class="card hero '+tk+(s.on?' heat':'')+'" style="margin-top:4px"><div class="hrow"><span class="ic big" data-a="pic">'+icon(room)+'</span><div style="flex:1"><div class="lbl">Raumtemperatur'+(s.on?' · 🔥 heizt':'')+'</div><div class="big '+(temp?tc(temp.v):'')+'">'+(temp?tmp(temp.v):'–')+'</div></div></div><div class="pics"><button class="lnk" data-a="pic">Bild ändern</button>'+(imgs()[room]?'<button class="lnk" data-a="picdel">Bild entfernen</button>':'')+'</div>'+(hs.length?sw(s.on,'data-a="rt"',true,(bl?'<span class="cp">🔥 bis '+hm(b.end)+'</span>':s.hand?'<span class="cp hd">✋ Hand</span>':mode&&mode.h?'<span class="cp hd">✋ Betriebsart</span>':'<span class="cp">Zeitplan</span>')+corr):'<div class="note">Kein Heizpanel gefunden.</div>')+
+var mode=a.find(function(o){return o.t==='C'&&o.d===room;}),hs=heaters(room,a),s=hstate(hs);if(hs.length){var pc=cache[room];cache[room]=s;if(!pc||pc.on!==s.on||pc.hand!==s.hand||Date.now()-pc.t>60000)saveCache();}var bl=boostLeft(room),b=boosts()[room];
+var ko=a.find(function(o){return /sollwertkor/i.test(o.d);}),kt=a.find(function(o){return /tag komfort/i.test(o.d);}),kv=ko?parseFloat(ko.v):NaN,tv=kt?parseFloat(kt.v):NaN,f1=function(x){return (x<0?'−':'')+Math.abs(x).toFixed(1).replace('.',',');},corr=isNaN(kv)||Math.abs(kv)<0.5?'':'<span class="cp">🎚️ '+(kv>0?'+':'')+f1(kv)+'°</span>';var tk=rcls(room,temp&&temp.v);var h='<div class="card hero '+tk+(s.on?' heat':'')+'" style="margin-top:4px"><div class="hrow"><span class="ic big" data-a="pic">'+icon(room)+'</span><div style="flex:1"><div class="lbl">Raumtemperatur'+(s.on?' · 🔥 heizt':'')+'</div><div class="big '+(temp?tc(temp.v):'')+'">'+(temp?tmp(temp.v):'–')+'</div></div></div><div class="pics"><button class="lnk" data-a="pic">Bild ändern</button>'+(imgs()[room]?'<button class="lnk" data-a="picdel">Bild entfernen</button>':'')+'<button class="lnk" data-a="col">'+(S.colOpen?'Fertig':'Farbe ändern')+'</button></div>'+(S.colOpen?'<div class="sws">'+SWS.map(function(x){return '<button class="'+x[0]+(tk===x[0]?' sel':'')+'" data-a="setcol" data-c="'+x[0]+'" aria-label="'+x[1]+'" title="'+x[1]+'"></button>';}).join('')+(cols()[room]?'<button class="std" data-a="setcol" data-c="">Standard</button>':'')+'</div>':'')+(hs.length?sw(s.on,'data-a="rt"',true,(bl?'<span class="cp">🔥 bis '+hm(b.end)+'</span>':s.hand?'<span class="cp hd">✋ Hand</span>':mode&&mode.h?'<span class="cp hd">✋ Betriebsart</span>':'<span class="cp">Zeitplan</span>')+corr):'<div class="note">Kein Heizpanel gefunden.</div>')+
 (s.hand?'<div class="pics"><button class="lnk" data-a="auto">✋ Zurück auf Automatik</button></div>':'')+'</div>';
 h+='<div class="card boost"><div><div style="font-size:17px;font-weight:700">🔥 Kurz heizen</div><div class="lbl">Danach wieder nach Zeitplan</div></div>';
 if(bl)h+='<div class="run"><div style="flex:1"><div style="font-size:17px;font-weight:700">Heizt bis '+hm(b.end)+' Uhr</div><div style="font-size:13px">noch '+bl+' min</div></div><button data-a="bstop" style="color:#b33e0b;font-weight:700">Stoppen</button></div>';
@@ -500,6 +515,8 @@ R.addEventListener('click',function(e){e.stopPropagation();if(DG||Date.now()-(S.
 if(a==='orig')return window.__hz2.toggle();
 if(a==='light'){var lo=t.getAttribute('aria-pressed')==='true';return run(lo?'Licht aus …':'Licht an …',async function(){await toPlant();var o=widgets().find(function(x){return x.t==='C'&&/haust(ü|ue)re? licht/i.test(x.d||'');});if(!o)throw 'Licht nicht gefunden';await cmd(o.d,lo?'off':'on');await W(800);});}
 if(a==='pic'){PI.click();return;}
+if(a==='col'){S.colOpen=!S.colOpen;last='';return tick();}
+if(a==='setcol'){var cc=cols(),cv=t.getAttribute('data-c');if(cv)cc[S.room]=cv;else delete cc[S.room];try{localStorage.setItem('hz2_col',JSON.stringify(cc));}catch(x){}last='';return tick();}
 if(a==='ordreset'){try{localStorage.removeItem('hz2_ord');}catch(x){}toast('Reihenfolge zurückgesetzt.');return;}
 if(a==='picdel'){var al=imgs();delete al[S.room];try{localStorage.setItem('hz2_img',JSON.stringify(al));}catch(x){}last='';return tick();}
 if(a==='login'){if(creds()){S.lt=Date.now();doLogin();}else loginForm();return;}
@@ -526,5 +543,10 @@ var o=cur[+t.getAttribute('data-i')];if(o)setTimeout(function(){o.n.click();setT
 R.addEventListener('touchmove',function(e){e.stopPropagation();},{passive:true});
 BD.addEventListener('click',function(){closeDialogs();setTimeout(tick,200);});
 D.addEventListener('visibilitychange',function(){if(!D.hidden){S.lt=0;S.lf=0;last='';tick();}});
+/* ---------- Updates: App laedt neue Version beim naechsten Oeffnen ---------- */
+function updIdle(){return S.screen==='main'&&!S.busy&&!DG&&!LPS&&!ED.classList.contains('open')&&!H.classList.contains('hz2-dlg');}
+function updCheck(){if(!window.fetch||Date.now()-(S.uc||0)<60000)return;S.uc=Date.now();fetch('https://cdn.jsdelivr.net/gh/PapaBuba/Heizung@main/app.js',{cache:'no-cache'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=t.match(/var VER=(\d+),/);if(!m||+m[1]<=VER)return;S.newV=+m[1];if(APPV){if(Date.now()-(S.vis||0)<10000&&updIdle())location.reload();}else if(!S.newTold){S.newTold=1;toast('Neue Version verfügbar – zum Laden die Seite neu öffnen.');}}).catch(function(){});}
+D.addEventListener('visibilitychange',function(){if(D.hidden)return;S.vis=Date.now();if(APPV&&S.newV&&updIdle()){location.reload();return;}S.uc=0;updCheck();});
+S.vis=Date.now();setTimeout(updCheck,20000);setInterval(updCheck,1800000);
 IV=setInterval(tick,800);tick();
 })();
