@@ -14,6 +14,7 @@ keine Abhängigkeit von einer KI. Alles läuft im Browser bzw. in der Android-Ap
 | Datei | Zweck |
 |---|---|
 | `app.js` | Die gesamte App (CSS und JavaScript in einer Datei). Versionsnummer in `var VER=…` |
+| `CLAUDE.md` | Arbeitsregeln und aktueller Stand für Claude Code |
 | `heizung.js` | Kleiner Lader für das Chrome-Lesezeichen. Lädt `app.js` immer ohne Browser-Cache |
 | `android/` | Android-App (WebView). Öffnet das Panel, lädt `app.js`, Zurück-Taste bedient die App |
 | `.github/workflows/android.yml` | Baut die APK automatisch bei Änderungen in `android/` und veröffentlicht sie unter dem Release-Tag `app` |
@@ -66,6 +67,10 @@ javascript:(function(){var d=document,b=d.createElement('div');b.textContent='He
   - Die Übersicht liefert für einige Räume nur die Zeitplan-Stufe (z. B. „Komfort“), nicht den Zustand des Heizpanels.
   - `crawl()` öffnet diese Räume kurz im Hintergrund, beim Start und alle 4 Minuten, und liest die echten Werte.
   - Ergebnis im Cache `hz2_hs`, Protokoll in `hz2_cl`.
+- **Aktualisieren:**
+  - `refresh()` lädt die aktuelle Ansicht neu (Übersicht: kurz in einen Raum und zurück, danach `crawl(true)` ohne Cache).
+  - Auslöser: von oben nach unten ziehen (Hinweis `#hz2-ptr`) oder Rückkehr in die App nach mehr als 15 s im Hintergrund.
+- **Zeitplan speichern:** `ovl()` sucht je Tag die bearbeitete und alle überschneidenden Heizzeiten. Die werden zuerst gelöscht, dann wird die neue Zeit eingetragen. Die Anlage selbst füllt neue Zeiten sonst nur in freie Lücken.
 - **Anordnen:**
   - Kachel lange drücken schaltet den Modus „Anordnen“ ein, danach lassen sich Kacheln ziehen (Pointer Events, `touch-action:none`).
   - Die Reihenfolge steht in `hz2_ord`.
@@ -82,7 +87,7 @@ javascript:(function(){var d=document,b=d.createElement('div');b.textContent='He
 - Das Repo ist **öffentlich**: keine Passwörter, keine Fotos und keine persönlichen Daten hineinschreiben.
   Bilder bleiben nur am Gerät.
 - An der Heizungsanlage nur lesend testen. Schalten erst nach Zustimmung des Nutzers.
-- Vor jedem Commit: Syntax prüfen (`node --check app.js`), `VER` erhöhen, nach dem Commit jsDelivr purgen.
+- Vor jedem Commit: Syntax prüfen (`node --check app.js`, siehe auch CLAUDE.md), `VER` erhöhen, nach dem Commit jsDelivr purgen.
 - Testen am echten Panel: Seite im Browser öffnen, anmelden, Overlay per Lesezeichen laden.
 
 ## Offene Punkte
