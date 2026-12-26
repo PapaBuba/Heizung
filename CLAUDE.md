@@ -24,6 +24,7 @@ Die APK muss nur neu gebaut werden, wenn sich etwas in `android/` ändert (passi
 
 ## Stand
 
+- **Version 23:** Lüfter-Kachel (An/Aus) ganz unten. Befehle, Zeitplan und Aktualisierung ohne feste Wartezeiten. Erfolg erst nach Bestätigung durch die Anlage. Nur an einer nachgestellten Anlage getestet, nicht am echten Panel. Name und Ort des Lüfters am Panel noch prüfen.
 - **Version 22:** Zeitplan ersetzt beim Speichern die bearbeitete und alle überschneidenden Zeiten (je Tag), Aktualisieren durch Ziehen von oben nach unten, automatisches Aktualisieren nach mehr als 15 s im Hintergrund.
 - Version 22 wurde nicht am echten Panel getestet (Panel war nicht erreichbar). Beim nächsten Mal im Heimnetz prüfen.
 

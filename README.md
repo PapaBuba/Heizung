@@ -52,12 +52,14 @@ javascript:(function(){var d=document,b=d.createElement('div');b.textContent='He
   - `DNM` benennt Geräte um, `HIDE` blendet Räume aus.
   - `cnm`/`cord` legen Namen und Reihenfolge der Info-Kacheln fest.
 - **Siemens auslesen:** `widgets()` liest `.pvwidget > .info-node`. Typen: `L` = Raum-Link, `C` = schaltbar, `R` = Anzeige.
-- **Ansichten:** `mainView`, `roomView` und `planView` (Zeitplan). `tick()` rendert alle 800 ms neu.
+- **Ansichten:** `mainView`, `roomView` und `planView` (Zeitplan). `tick()` rendert alle 400 ms neu.
 - **Aktionen:**
   - `switchRoom` für An, Aus und Automatik
   - `startBoost`/`stopBoost` für „Kurz heizen“, umgesetzt als Kalender-Ausnahme
   - `openEditor` für Zeitplan-Änderungen über mehrere Tage
   - Eingangslicht
+  - `switchFan` für den Lüfter (nur An/Aus, Kachel ganz unten). `fanIn()` erkennt ihn am Namen (`FANR`), der Fundort steht in `hz2_fan`.
+  - `cmd` wartet auf Bedingungen statt auf feste Zeiten. `confirmed` meldet erst Erfolg, wenn die Anlage den neuen Zustand selbst anzeigt, sonst erscheint eine Fehlermeldung.
 - **Login:** `hookLogin` merkt sich den Zugang, den der Nutzer selbst eingibt. `doLogin` meldet später automatisch an.
 - **Verlauf:**
   - Abruf über `jQuery.ba.webServiceClient.getTrendLog` mit den Trend-IDs aus `TRM` (Präfix `35652609:`).
@@ -65,10 +67,10 @@ javascript:(function(){var d=document,b=d.createElement('div');b.textContent='He
   - Zeitstempel sind Ortszeit, kodiert als UTC.
 - **Heizstatus:**
   - Die Übersicht liefert für einige Räume nur die Zeitplan-Stufe (z. B. „Komfort“), nicht den Zustand des Heizpanels.
-  - `crawl()` öffnet diese Räume kurz im Hintergrund, beim Start und alle 4 Minuten, und liest die echten Werte.
+  - `crawl()` öffnet diese Räume kurz im Hintergrund, beim Start und jede Minute, und liest die echten Werte.
   - Ergebnis im Cache `hz2_hs`, Protokoll in `hz2_cl`.
 - **Aktualisieren:**
-  - `refresh()` lädt die aktuelle Ansicht neu (Übersicht: kurz in einen Raum und zurück, danach `crawl(true)` ohne Cache).
+  - `refresh()` lädt die aktuelle Ansicht neu (Übersicht: `crawl(true)` ohne Cache, Werte erscheinen Raum für Raum).
   - Auslöser: von oben nach unten ziehen (Hinweis `#hz2-ptr`) oder Rückkehr in die App nach mehr als 15 s im Hintergrund.
 - **Zeitplan speichern:** `ovl()` sucht je Tag die bearbeitete und alle überschneidenden Heizzeiten. Die werden zuerst gelöscht, dann wird die neue Zeit eingetragen. Die Anlage selbst füllt neue Zeiten sonst nur in freie Lücken.
 - **Anordnen:**
@@ -80,7 +82,7 @@ javascript:(function(){var d=document,b=d.createElement('div');b.textContent='He
 ## Am Gerät gespeichert (localStorage, nicht im Repo)
 
 `hz2_login` (Zugangsdaten, unverschlüsselt), `hz2_img` (Raumbilder), `hz2_ord` (Reihenfolge),
-`hz2_col` (Farben), `hz2_hs` (Heizstatus-Cache), `hz2_boost` (Kurz heizen), `hz2_cl` (Protokoll der Hintergrundabfrage).
+`hz2_col` (Farben), `hz2_hs` (Heizstatus-Cache), `hz2_boost` (Kurz heizen), `hz2_fan` (Fundort und Zustand des Lüfters), `hz2_cl` (Protokoll der Hintergrundabfrage).
 
 ## Regeln für Änderungen
 
