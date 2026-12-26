@@ -315,7 +315,7 @@ var PI=D.createElement('input');PI.type='file';PI.accept='image/*';PI.style.disp
 PI.onchange=function(){var f=PI.files&&PI.files[0],room=S.room;if(!f||!room){PI.value='';return;}var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,s,cx,cy;if(h>w*1.15){s=w*0.64;cx=w/2;cy=h*0.41;}else{s=Math.min(w,h);cx=w/2;cy=h/2;}var x=Math.max(0,Math.min(w-s,cx-s/2)),y=Math.max(0,Math.min(h-s,cy-s/2)),c=D.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(im,x,y,s,s,0,0,160,160);var all=imgs();all[room]=c.toDataURL('image/jpeg',0.85);try{localStorage.setItem('hz2_img',JSON.stringify(all));toast('Bild gespeichert.');}catch(e){toast('Bild konnte nicht gespeichert werden.');}};im.src=rd.result;};rd.readAsDataURL(f);PI.value='';};
 H.classList.add('hz2-on');vp();
 var S={screen:'main',room:'',busy:'',toast:'',mins:15,rooms:[],planRoom:'',fix:0};
-var VER=23,APPV=/; wv\)/.test(navigator.userAgent);
+var VER=24,APPV=/; wv\)/.test(navigator.userAgent);
 var cache=(function(){try{return JSON.parse(localStorage.getItem('hz2_hs')||'{}')||{};}catch(e){return {};}})(),cur=[],last='',tT=0;
 function saveCache(){try{localStorage.setItem('hz2_hs',JSON.stringify(cache));}catch(e){}}
 window.__hz2={form:function(){loginForm();},toggle:function(){S.page='';H.classList.toggle('hz2-on');vp();last='';tick();},stop:function(){clearInterval(IV);H.classList.remove('hz2-on','hz2-dlg','hz2-busy');vp();[R,BD,ED,F,st,PI].forEach(function(e){e.remove();});window.__hz2=null;}};
@@ -396,16 +396,21 @@ function hasPh(o,s,e,v){if(!o)return false;var t=s;(o.phases||[]).slice().sort(f
 async function allDays(ds,f){if(!await until(function(){return ds.every(function(d){return f(dayOf(d));});},3000))throw 'Die Anlage hat die Änderung nicht für alle Tage bestätigt';}
 function noPh(o,s){var dv=(model()||{}).defaultValue;return !!o&&!(o.phases||[]).some(function(p){return p.startTime===s&&p.value!==dv;});}
 function comfort(m){var s=m.states||[],i;for(i=s.length-1;i>0;i--)if(s[i]&&/^komfort$/i.test(s[i].name))return i;return s.length-1;}
-async function switchRoom(room,mode,stay){await run(mode==='auto'?'Automatik …':'Schalte '+(mode==='on'?'AN':'AUS')+' …',async function(){await toRoom(room);var hs=heaters(room,widgets()).filter(function(h){return mode!=='auto'||h.h;}).map(function(h){return h.d;}),err=null;if(!hs.length&&mode!=='auto')throw 'Kein Heizpanel in '+room;
-try{for(var i=0;i<hs.length;i++)await cmd(hs[i],mode);await confirmed(hs,mode);}catch(e){err=e;closeDialogs();}
-var now_=heaters(room,widgets());if(now_.length){cache[room]=hstate(now_);saveCache();}if(!stay){await toPlant();S.screen='main';}if(err)throw err;});}
+async function switchRoom(room,mode,stay){await run(mode==='auto'?'Automatik …':'Schalte '+(mode==='on'?'AN':'AUS')+' …',async function(){tm0();await T('o',toRoom(room));var hs=heaters(room,widgets()).filter(function(h){return mode!=='auto'||h.h;}).map(function(h){return h.d;}),err=null;if(!hs.length&&mode!=='auto')throw 'Kein Heizpanel in '+room;
+try{for(var i=0;i<hs.length;i++)await T('c',cmd(hs[i],mode));await T('b',confirmed(hs,mode));}catch(e){err=e;closeDialogs();}
+var now_=heaters(room,widgets());if(now_.length){cache[room]=hstate(now_);saveCache();}if(!stay){await T('z',toPlant());S.screen='main';}tm1();if(err)throw err;});}
 /* ---------- Luefter: steht entweder auf der Uebersicht oder in einem Raum. Fundort wird gemerkt (hz2_fan). ---------- */
 var FANR=/l(ü|ue)fter|l(ü|ue)ftung|ventilator|abluft/i;
 function fanIn(a){return a.find(function(o){return o.t==='C'&&FANR.test(o.d||'')&&!isNum(o.v);});}
 var fan=(function(){try{return JSON.parse(localStorage.getItem('hz2_fan')||'null');}catch(e){return null;}})();
 function fanSee(room,a){var o=fanIn(a);if(!o||o.v==='#COM')return;var ch=!fan||fan.room!==room||fan.d!==o.d||fan.v!==o.v||Date.now()-fan.t>60000;if(ch||fan.h!==o.h){fan={room:room,d:o.d,v:o.v,h:o.h,t:Date.now()};try{localStorage.setItem('hz2_fan',JSON.stringify(fan));}catch(e){}}}
-async function switchFan(mode){if(!fan)return;var f=fan;await run('Lüfter '+(mode==='on'?'an':'aus')+' …',async function(){var err=null;if(f.room)await toRoom(f.room);else await toPlant();
-try{await cmd(f.d,mode);await confirmed([f.d],mode);}catch(e){err=e;closeDialogs();}fanSee(f.room,widgets());if(f.room)await toPlant();S.screen='main';if(err)throw err;});}
+/* Dauer der einzelnen Schritte des letzten Befehls, steht unten auf der Startseite. */
+async function T(k,p){var t=Date.now();try{return await p;}finally{if(S.tm)S.tm[k]=(S.tm[k]||0)+Date.now()-t;}}
+function tmTxt(){var m=S.tmL;if(!m)return '';var f=function(x){return ((x||0)/1000).toFixed(1).replace('.',',');};return 'Letzter Befehl: '+f(m.all)+' s (Öffnen '+f(m.o)+' · Befehl '+f(m.c)+' · Bestätigung '+f(m.b)+' · Zurück '+f(m.z)+')';}
+function tm0(){S.tm={t:Date.now()};}
+function tm1(){if(S.tm){S.tm.all=Date.now()-S.tm.t;S.tmL=S.tm;S.tm=null;}}
+async function switchFan(mode){if(!fan)return;var f=fan;await run('Lüfter '+(mode==='on'?'an':'aus')+' …',async function(){var err=null;tm0();await T('o',f.room?toRoom(f.room):toPlant());
+try{await T('c',cmd(f.d,mode));await T('b',confirmed([f.d],mode));}catch(e){err=e;closeDialogs();}fanSee(f.room,widgets());if(f.room)await T('z',toPlant());S.screen='main';tm1();if(err)throw err;});}
 async function startBoost(room){var mins=S.mins;await run('Starte Kurz heizen …',async function(){await toPlan(room);var v=svw(),m=model(),id=v.getCurrentSchedulerId(),n=now(),start=n.sec,end=Math.min(start+mins*60,86400),val=comfort(m);
 var ex=(m.exceptions||[]).find(function(e){return e.period===0&&e.date&&e.date.year===n.y&&e.date.month===n.m&&e.date.day===n.d;});var eid;
 if(ex){await call(function(err){wsc().setPhaseForSpecialEvent(id,ex.id,start,end,val,err);},function(){return hasPh(((model()||{}).exceptions||[]).find(function(e){return e.id===ex.id;}),start,end,val);});eid=ex.id;}
@@ -487,12 +492,12 @@ var lt=a.find(function(o){return o.t==='C'&&/haust(ü|ue)re? licht/i.test(o.d||'
 h+='<h2>Räume</h2><div class="rgrid" data-g="r">'+rooms.map(function(o,i){var names=MAP[o.d]||[],live=a.filter(function(x){return x.t==='C'&&names.indexOf(x.d)>=0;}),s=live.length&&live.length>=names.length?hstate(live):(cache[o.d]&&Date.now()-cache[o.d].t<1800000?cache[o.d]:{on:false,hand:false,unk:true}),bl=boostLeft(o.d),k=rcls(o.d,o.e);
 var st=bl?'Kurz heizen · noch '+bl+' min':s.unk?(o.v||'…'):(s.on?'Heizt':'Aus')+(s.hand?' · von Hand':'');
 return '<div class="rt '+k+(s.on?' heat':'')+'" data-k="'+esc(o.d)+'"><div class="tap" data-a="room" data-r="'+i+'"><div class="top"><span class="ic">'+icon(o.d)+'</span><span class="more">›</span></div><div class="rn">'+esc(nm(o.d))+'</div><div class="deg">'+(o.e?tmp(o.e):'–')+'</div><div class="st">'+(bl||s.on?'🔥 ':s.hand?'✋ ':'')+esc(st)+'</div></div><button class="tg '+(s.on?'on':'off')+'" data-a="tt" data-r="'+i+'" aria-pressed="'+s.on+'"><span>'+(s.on?'AN':'AUS')+'</span><span class="trk"><i></i></span></button></div>';}).join('')+'</div>';
-var dev=a.filter(function(o){return o.t==='C'&&!ro(o)&&o.d&&ALLH.indexOf(o.d)<0&&!/haust(ü|ue)re? licht/i.test(o.d);}),seen={};dev=osort(dev.filter(function(o){if(seen[o.d])return false;seen[o.d]=1;return true;}),'d',function(o){return a.indexOf(o);});
-if(dev.length)h+='<h2>Weitere Geräte</h2><div class="dgrid" data-g="d">'+dev.map(function(o){var on=isOn(o.v);return '<div class="dt'+(on?' on':'')+'" data-k="'+esc(o.d)+'" data-i="'+a.indexOf(o)+'"><span class="ic">'+dico(o.d)+'</span><div class="dn">'+esc(o.d)+'</div><div class="ds">'+esc(tr(o.v))+(o.h?' · Hand':'')+'</div></div>';}).join('')+'</div>';
-fanSee('',a);if(fan){var fk=Date.now()-fan.t<1800000&&fan.v!=='#COM',fon=fk&&isOn(fan.v);h+='<h2>Lüfter</h2><div class="lt'+(fon?' on':'')+'"><span class="ic">🌀</span><div style="flex:1"><div class="dn">Lüfter</div><div class="ds">'+(fk?esc(tr(fan.v)):'…')+'</div></div><button class="tg '+(fon?'on':'off')+'" data-a="fan" aria-pressed="'+fon+'" aria-label="Lüfter '+(fon?'ausschalten':'einschalten')+'"><span>'+(fon?'AN':'AUS')+'</span><span class="trk"><i></i></span></button></div>';}
+fanSee('',a);var fk=fan&&Date.now()-fan.t<1800000,fon=!!fk&&isOn(fan.v),fh=fan?'<div class="dt'+(fon?' on':'')+'" data-a="fan" role="button" aria-pressed="'+fon+'"><span class="ic">🌀</span><div class="dn">Lüfter</div><div class="ds">'+(fk?esc(tr(fan.v))+(fan.h?' · Hand':''):'…')+'</div></div>':'';
+var dev=a.filter(function(o){return o.t==='C'&&!ro(o)&&o.d&&!(fan&&!fan.room&&o.d===fan.d)&&ALLH.indexOf(o.d)<0&&!/haust(ü|ue)re? licht/i.test(o.d);}),seen={};dev=osort(dev.filter(function(o){if(seen[o.d])return false;seen[o.d]=1;return true;}),'d',function(o){return a.indexOf(o);});
+if(dev.length||fh)h+='<h2>Weitere Geräte</h2><div class="dgrid" data-g="d">'+dev.map(function(o){var on=isOn(o.v);return '<div class="dt'+(on?' on':'')+'" data-k="'+esc(o.d)+'" data-i="'+a.indexOf(o)+'"><span class="ic">'+dico(o.d)+'</span><div class="dn">'+esc(o.d)+'</div><div class="ds">'+esc(tr(o.v))+(o.h?' · Hand':'')+'</div></div>';}).join('')+fh+'</div>';
 var oz=ords();h+=(oz.r||oz.d||oz.c)?'<div class="ohint"><button data-a="ordreset">Reihenfolge zurücksetzen</button></div>':'<div class="ohint">Tipp: Kachel lange drücken, um die Reihenfolge zu ändern. Oben nach unten ziehen aktualisiert.</div>';
 var cz=creds();if(cz)h+='<div class="lbl" style="text-align:center;margin-top:18px">Gespeichert: Standort '+(cz.ln&&cz.lp?'✓':'–')+' · Benutzer '+(cz.un&&cz.up?'✓':'–')+'</div><button class="forget" style="margin-top:6px" data-a="forget">Gespeicherten Zugang löschen</button>';
-h+='<div class="ver">Version '+VER+'</div>';
+h+='<div class="ver">Version '+VER+(S.tmL?'<br>'+tmTxt():'')+'</div>';
 return {h:h,title:S.edit?'Anordnen':'Heizung',back:false,hx:hx,edit:!!S.edit};}
 function roomView(){var a=widgets(),room=S.room;cur=a;fanSee(room,a);var temp=a.find(function(o){return o.t==='R'&&isTemp(o.v)&&/temp/i.test(o.d)&&!/soll/i.test(o.d);})||a.find(function(o){return o.t==='R'&&isTemp(o.v);});
 var mode=a.find(function(o){return o.t==='C'&&o.d===room;}),hs=heaters(room,a),s=hstate(hs);if(hs.length){var pc=cache[room];cache[room]=s;if(!pc||pc.on!==s.on||pc.hand!==s.hand||Date.now()-pc.t>60000)saveCache();}var bl=boostLeft(room),b=boosts()[room];
@@ -615,7 +620,7 @@ else if(sc==='trend'&&S.tr){S.screen='trend';}
 else{await toPlant();S.screen='main';if(needCrawl(widgets(),true).length)return;var o=widgets().find(function(x){return x.t==='L';});if(o){o.n.click();if(await until(function(){return !isRoot()&&widgets().length;},5000)){var tb=D.querySelector('.main-view .title-bar');if(tb)tb.click();await until(isRoot,5000);}}if(!isRoot())await toPlant();await until(function(){return !widgets().some(function(x){return x.v==='#COM';});},4000);S.screen='main';}});
 if(sc==='trend'&&S.tr){S.refr=0;return openTrend(S.tr.room,S.trDays);}
 if(S.screen==='main'&&user()&&!S.edit&&!D.hidden&&isRoot()){ptrBusy(1);await crawl(true);}}finally{ptrBusy(0);S.refr=0;}}
-function ptrBusy(on){PT.classList.add('anim');if(on){PT.classList.remove('go');PT.textContent='Aktualisiere …';}PT.style.opacity=on?1:0;PT.style.transform='translate(-50%,'+(on?30:-50)+'px)';}
+function ptrBusy(on){PT.classList.remove('anim','go');if(on)PT.textContent='Aktualisiere …';PT.style.opacity=on?1:0;PT.style.transform=on?'translate(-50%,calc(100vh - 84px))':'translate(-50%,-60px)';}
 function refreshSoon(n){n=n||0;if(D.hidden)return;if((S.busy||DG||S.edit||ED.classList.contains('open')||H.classList.contains('hz2-dlg'))&&n<10){setTimeout(function(){refreshSoon(n+1);},1000);return;}if(!S.busy&&!DG&&!S.edit)refresh();}
 var PR=null;function ptrShow(dy,anim){var go=dy>=70;PT.classList.toggle('anim',!!anim);PT.classList.toggle('go',go);PT.innerHTML='<i>↓</i>'+(go?'Loslassen zum Aktualisieren':'Zum Aktualisieren ziehen');PT.style.opacity=dy>8?1:0;PT.style.transform='translate(-50%,'+(Math.min(dy,90)-50)+'px)';}
 R.addEventListener('touchstart',function(e){PR=null;if(e.touches.length!==1||R.scrollTop>0||DG||S.edit||S.busy||ED.classList.contains('open'))return;var t=e.touches[0];if(t.target.closest&&t.target.closest('.tcw,input,select'))return;PR={x:t.clientX,y:t.clientY,dy:0,on:0};},{passive:true});

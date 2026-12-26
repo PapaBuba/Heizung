@@ -58,7 +58,7 @@ javascript:(function(){var d=document,b=d.createElement('div');b.textContent='He
   - `startBoost`/`stopBoost` für „Kurz heizen“, umgesetzt als Kalender-Ausnahme
   - `openEditor` für Zeitplan-Änderungen über mehrere Tage
   - Eingangslicht
-  - `switchFan` für den Lüfter (nur An/Aus, Kachel ganz unten). `fanIn()` erkennt ihn am Namen (`FANR`), der Fundort steht in `hz2_fan`.
+  - `switchFan` für den Lüfter (nur An/Aus, letzte Kachel bei den Geräten). `fanIn()` erkennt ihn am Namen (`FANR`), der Fundort steht in `hz2_fan`.
   - `cmd` wartet auf Bedingungen statt auf feste Zeiten. `confirmed` meldet erst Erfolg, wenn die Anlage den neuen Zustand selbst anzeigt, sonst erscheint eine Fehlermeldung.
 - **Login:** `hookLogin` merkt sich den Zugang, den der Nutzer selbst eingibt. `doLogin` meldet später automatisch an.
 - **Verlauf:**
