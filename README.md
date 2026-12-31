@@ -73,6 +73,7 @@ javascript:(function(){var d=document,b=d.createElement('div');b.textContent='He
   - `refresh()` lädt die aktuelle Ansicht neu (Übersicht: `crawl(true)` ohne Cache, Werte erscheinen Raum für Raum).
   - Auslöser: von oben nach unten ziehen (Hinweis `#hz2-ptr`) oder Rückkehr in die App nach mehr als 15 s im Hintergrund.
 - **Zeitplan speichern:** `ovl()` sucht je Tag die bearbeitete und alle überschneidenden Heizzeiten. Die werden zuerst gelöscht, dann wird die neue Zeit eingetragen. Die Anlage selbst füllt neue Zeiten sonst nur in freie Lücken.
+- **Tag kopieren:** `openCopy` wählt die Zieltage, `copyDay` überträgt Tag für Tag, `setDay` ersetzt alle Zeiten eines Tages und wartet auf die Bestätigung der Anlage. Bereits gleiche Tage werden übersprungen. Scheitert ein Tag, werden seine alten Zeiten wieder eingetragen und der Vorgang bricht mit einer Meldung ab.
 - **Anordnen:**
   - Kachel lange drücken schaltet den Modus „Anordnen“ ein, danach lassen sich Kacheln ziehen (Pointer Events, `touch-action:none`).
   - Die Reihenfolge steht in `hz2_ord`.
