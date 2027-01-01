@@ -286,6 +286,16 @@ html.hz2-on #hz2-ptr{display:flex;position:fixed;left:50%;top:0;z-index:21474830
 #hz2-ptr.go i{transform:rotate(180deg)}
 #hz2-ed button:disabled{opacity:.35}
 #hz2-ed .hint{font-size:13px;color:#5c636a}
+#hz2 .toast.err{background:#a61b1b;font-weight:600}#hz2 .toast small{display:block;margin-top:6px;font-size:12px;font-weight:500;opacity:.85}
+#hz2 .kh{width:100%;height:40px;min-width:0;padding:0 8px;border-radius:20px;font-size:13px;font-weight:700;background:rgba(255,255,255,.75);box-shadow:none}
+#hz2 .kh.run{background:#d9480f!important;color:#fff!important}
+#hz2.editing .kh{opacity:.4;pointer-events:none}
+#hz2-ed .qm{display:flex;align-items:center;justify-content:space-between;text-align:center}
+#hz2-ed .qm button{width:60px;height:60px;border-radius:30px;font-size:28px;background:#eef0f2;box-shadow:none;padding:0}
+#hz2-ed .qm b{display:block;font-size:40px;line-height:1}
+#hz2 .seg.th{margin-top:18px}#hz2 .seg.th button{height:40px;min-width:0;padding:0 4px;font-size:13px}
+#hz2 .orig{text-align:center;margin:14px 12px 24px}
+#hz2 .ver{margin-bottom:0}
 `;
 var MAP={'OG Kinderzimmer1':['Kind 1 Heizpanel'],'OG Schlafzimm M&A':['M&A Heizpanel'],'OG Schlafzimm T&K':['T&K Heizpanel'],'Wohnen Essen':['Freigabe FBH1 Fenster SW','Freigabe FBH2 Fenster SO','Freigabe FBH3 Essen','Freigabe FBH4 Wohnzimmer'],'OG Badezimmer':['OG Bad Nachtspeicher'],'EG Badezimmer':['EG Bad FBH'],'OG Kind 2 Gäste':['Kind 2 Heizpanel'],'Beauty Nail Studio':['Heizpanel Büro 1','Heizpanel Büro 2'],'EG Vorzimmer':['FBH Vorzi']};
 var ALLH=[].concat.apply([],Object.keys(MAP).map(function(k){return MAP[k];}));
@@ -311,7 +321,38 @@ function ordr(n){var i=ORDER.indexOf(n);return i<0?99:i;}
 function ico(n){return /M&A/.test(n)?'👗':/schlaf/i.test(n)?'🛏️':/kind/i.test(n)?'🧸':/bad/i.test(n)?'🛁':/wohn|ess/i.test(n)?'🛋️':/vorz|flur|diele/i.test(n)?'🚪':'🏠';}
 function dico(n){return /boiler/i.test(n)?'💧':/handtuch/i.test(n)?'🧺':/licht|taster/i.test(n)?'💡':/fbh|freigabe/i.test(n)?'♨️':'⚙️';}
 function chipK(n){return /temp/i.test(n)?['c-b','🌡️']:/sonne/i.test(n)?['c-y','☀️']:/strom/i.test(n)?['c-g','⚡']:/heiz|leistung/i.test(n)?['c-o','🔥']:['c-p','ℹ️'];}
-var st=D.createElement('style');st.textContent=css;D.head.appendChild(st);
+var st=D.createElement('style');st.textContent=css+darkCss();D.head.appendChild(st);
+/* Darstellung: automatisch nach dem Handy, oder fest hell/dunkel. */
+function theme(){try{return localStorage.getItem('hz2_theme')||'auto';}catch(e){return 'auto';}}
+var MQ=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){var t=theme();H.classList.toggle('hz2-dk',t==='dark'||(t==='auto'&&!!MQ&&MQ.matches));}
+if(MQ&&MQ.addEventListener)MQ.addEventListener('change',applyTheme);
+function darkCss(){var r=[
+['.hz2-on #hz2, #hz2 header','background:#111418'],['#hz2','color:#e8eaed'],
+['#hz2 h2, #hz2 h1','color:#f1f3f4'],['#hz2 button, #hz2-ed button','background:#262b33;color:#e8eaed'],
+['#hz2 .list, #hz2 .card, #hz2 .dt, #hz2 select, #hz2-ed .sh, #hz2 .chip','background:#1b1f26;color:#e8eaed'],
+['#hz2-ed','color:#e8eaed'],['#hz2 .lbl, #hz2 .sub, #hz2 .muted, #hz2 .ohint, #hz2 .ver, #hz2-ed label, #hz2-ed .hint','color:#9aa3ad'],
+['#hz2 b[style]','color:#e8eaed!important'],
+['#hz2 .c-b','background:#16283f;color:#9cc4ff'],['#hz2 .c-y','background:#352c10;color:#f5d96b'],['#hz2 .c-g','background:#12301f;color:#86dcab'],['#hz2 .c-o','background:#3a2314;color:#ffb787'],['#hz2 .c-p','background:#272043;color:#c3b2ff'],
+['#hz2 .rt, #hz2 .hero','color:#f1f3f4'],['#hz2 .hero .big, #hz2 .hero .big small','color:#f1f3f4'],
+['#hz2 .ic, #hz2 .dt .ic','background:rgba(255,255,255,.12)'],['#hz2 .tg, #hz2 .hero .sw, #hz2 .hero .mode','background:rgba(0,0,0,.3)!important;color:#f1f3f4!important'],
+['#hz2 .lnk, #hz2 .sws .std','background:rgba(0,0,0,.3)!important;color:#f1f3f4'],['#hz2 .cp, #hz2 .hero .corr','background:rgba(255,255,255,.14);color:#e8eaed'],
+['#hz2 .rt.heat .st, #hz2 .hero .sw.on','color:#ffb08a!important'],
+['#hz2 .dt.on','background:linear-gradient(150deg,#16412c,#12352a);color:#a9f0c9'],
+['#hz2 .boost','background:linear-gradient(150deg,#3a2616,#2c1c12)'],['#hz2 .boost .step button','background:#262b33'],
+['#hz2 .run, #hz2 .sw.on','background:#3a2314;color:#ffb787'],['#hz2 .sw.off','background:#262b33;color:#c3c8ce'],
+['#hz2 .note, #hz2 .warn, #hz2 .cp.hd','background:#3a2f12;color:#f5d58a'],
+['#hz2 .row, #hz2 .day, #hz2 .stl .row, #hz2 .wk .day, #hz2 .exl .row','border-top-color:#2c323b'],
+['#hz2 .stl, #hz2 .wk, #hz2 .exl','background:#1b1f26'],['#hz2 .wk .bar, #hz2 .bar','background:#2c323b'],
+['#hz2 .wk .add, #hz2 .dh .cp','background:#262b33!important;color:#d6ccff'],
+['#hz2 .v5, #hz2-ed .v5','background:#3a2314;color:#ffb787'],['#hz2 .v4, #hz2-ed .v4','background:#272043;color:#c3b2ff'],['#hz2 .v3, #hz2-ed .v3','background:#1f2447;color:#aeb9ff'],['#hz2 .v2, #hz2-ed .v2','background:#16283f;color:#9cc4ff'],
+['#hz2 .plink .row','color:#fff'],['#hz2 .list.plink','background:linear-gradient(135deg,#3b4fb5,#5f43a8);color:#fff'],['#hz2 .list.tlink, #hz2 .list.tcard','background:linear-gradient(135deg,#0f766e,#0369a1)'],['#hz2 .pill','background:#2c323b;color:#c3c8ce'],['#hz2 .pill.on','background:#16412c;color:#a9f0c9'],['#hz2 .rsel','background:#272043;color:#d6ccff'],
+['#hz2 .busy','background:rgba(17,20,24,.82)'],['#hz2 .card.tchart','background:#e8ecf2;color:#1b1c1f'],
+['#hz2-ed input, #hz2-ed select','background:#262b33;color:#e8eaed;border-color:#3a414b;color-scheme:dark'],
+['#hz2-ed .days button.sel, #hz2 .seg button.sel','background:#7c5ce0;color:#fff'],['#hz2-ed .ok','background:#e8eaed;color:#111418']];
+[['m','#1d3b2c','#17291f'],['n','#33401a','#242d15'],['t','#153d39','#112a28'],['s','#163447','#112532'],['c','#1b2f52','#142139'],['l','#2f2850','#201c38'],['p','#46233a','#30192a'],['o','#4a251f','#331a17'],['w','#48291a','#321e14'],['y','#43380f','#2f2810'],['b','#3a3022','#29231a'],['g','#2d323a','#21252b']].forEach(function(c){r.push(['#hz2 .rt.t-'+c[0]+', #hz2 .hero.t-'+c[0],'background:linear-gradient(150deg,'+c[1]+','+c[2]+')']);});
+return '\n'+r.map(function(x){return x[0].split(', ').map(function(q){return q.charAt(0)==='.'?'html.hz2-dk'+q:'html.hz2-dk '+q;}).join(',')+'{'+x[1]+'}';}).join('\n');}
+applyTheme();
 function mk(id,tag){var e=D.createElement(tag||'div');e.id=id;D.body.appendChild(e);return e;}
 var R=mk('hz2'),BD=mk('hz2-bd'),ED=mk('hz2-ed'),PT=mk('hz2-ptr'),F=mk('hz2-fab','button');F.textContent='Handy-Ansicht';
 var PI=D.createElement('input');PI.type='file';PI.accept='image/*';PI.style.display='none';D.body.appendChild(PI);
@@ -336,7 +377,11 @@ var tr=function(v){return v==='#COM'?'…':(TR[v]||v);};
 var tc=function(v){var t=parseFloat(v);return isNaN(t)?'':t<17?'cold':t>=21?'warm':'';};
 var tmp=function(v){return isTemp(v)?esc(v.replace(/\s*°C$/,''))+'<small>°C</small>':esc(tr(v));};
 var hm=function(s){s=Math.round(s/60);return ('0'+Math.floor(s/60)%25).slice(-2)+':'+('0'+s%60).slice(-2);};
-function toast(m){S.toast=m;clearTimeout(tT);tT=setTimeout(function(){S.toast='';last='';tick();},/^Hat nicht/.test(m)?15000:4500);last='';tick();}
+/* Fehlernummern aus dem Programm des Panels (Result_Code). */
+var ERR={2:'Das Panel verlangt die Standort-Anmeldung. Bitte neu anmelden.',3:'Diesen Eintrag kennt die Anlage nicht (mehr). Bitte nach unten ziehen und noch einmal versuchen.',4:'Du bist am Panel abgemeldet. Bitte neu anmelden.',5:'Die Anmeldedaten stimmen nicht.',7:'Diesen Wert lässt die Anlage nicht zu.',8:'Die Anlage konnte den Zeitplan nicht ändern.',11:'Die Anlage findet den Eintrag nicht.',12:'Die Anlage ist noch nicht bereit. Bitte kurz warten und noch einmal versuchen.',13:'Für diesen Tag sind schon zu viele Zeiten eingetragen. Bitte zuerst eine löschen.',14:'Der Ausnahme-Kalender ist voll. Im Zeitplan dieses Raums unten auf „Alte Ausnahmen löschen“ tippen.',15:'Die Anlage meldet einen internen Fehler.'};
+function plain(e){if(e instanceof Error)return 'Das Panel hat nicht wie erwartet reagiert. Bitte nach unten ziehen und noch einmal versuchen. (Technisch: '+e.message+')';return String(e).replace(/Fehlercode (\d+)/g,function(x,c){return (ERR[c]||'Die Anlage meldet einen Fehler.')+' (Fehlercode '+c+')';});}
+function isErr(m){return /^Hat nicht/.test(m);}
+function toast(m){S.toast=m;clearTimeout(tT);if(!isErr(m))tT=setTimeout(function(){S.toast='';last='';tick();},4500);last='';tick();}
 function txt(n,s){var e=n.querySelector(s);return e?e.textContent.trim():'';}
 function widgets(){return [].slice.call(D.querySelectorAll('.pvwidget > .info-node')).filter(vis).map(function(n){var c=n.className,r=n.getBoundingClientRect();return{n:n,d:txt(n,'.description'),v:txt(n,'.value'),t:/link-object/.test(c)?'L':/commandable/.test(c)?'C':'R',h:!!n.querySelector('.indicator.operating-overridden:not(.hidden),.indicator.operating-system-operator:not(.hidden)'),x:r.left+r.width/2,y:r.top+r.height/2,r:r};});}
 function pair(a){var lab=a.filter(function(o){return o.d;}),un=a.filter(function(o){return !o.d;}),pr=[];un.forEach(function(u){lab.forEach(function(l){var dx=Math.max(l.r.left-u.x,0,u.x-l.r.right),dy=Math.max(l.r.top-u.y,0,u.y-l.r.bottom);pr.push([dx*dx+dy*dy*1.5,u,l]);});});pr.sort(function(p,q){return p[0]-q[0];});pr.forEach(function(p){if(!p[1].p&&p[2].e==null&&p[0]<60000){p[1].p=1;p[2].e=p[1].v;}});return lab.concat(un.filter(function(u){return !u.p;}));}
@@ -390,7 +435,7 @@ ED.classList.add('open');var close=function(){ED.classList.remove('open');ED.inn
 ED.querySelector('#hz2-cx').onclick=close;ED.onclick=function(e){if(e.target===ED)close();};
 ED.querySelector('#hz2-lf').onsubmit=function(e){e.preventDefault();var g=function(id){return ED.querySelector(id).value;},o={ln:g('#hz2-ln').trim(),lp:g('#hz2-lp'),un:g('#hz2-un').trim(),up:g('#hz2-up'),rm:true};
 if(!o.lp&&c.lp&&o.ln===c.ln)o.lp=c.lp;if(!o.up&&c.up&&o.un===c.un)o.up=c.up;close();doLogin(o,true);};}
-async function run(label,fn){if(S.busy)return;if(!user()){if(creds()){await doLogin();if(!user())return;}else{loginForm();return;}}S.busy=label;H.classList.add('hz2-busy');last='';tick();try{closeDialogs();await fn();}catch(e){var em=e&&e.message||e;if(/(^|Fehlercode )14$/.test(em))em='Der Ausnahme-Kalender der Anlage ist voll (Fehlercode 14). Im Zeitplan dieses Raums unten auf „Alte Ausnahmen löschen“ tippen.';toast('Hat nicht geklappt: '+em);}finally{closeDialogs();S.busy='';H.classList.remove('hz2-busy');last='';tick();}}
+async function run(label,fn){if(S.busy)return;if(!user()){if(creds()){await doLogin();if(!user())return;}else{loginForm();return;}}S.busy=label;H.classList.add('hz2-busy');last='';tick();try{closeDialogs();await fn();}catch(e){toast('Hat nicht geklappt: '+plain(e));}finally{closeDialogs();S.busy='';H.classList.remove('hz2-busy');last='';tick();}}
 function wsc(){return jQuery.ba.webServiceClient;}
 /* done(): meldet, dass die Anlage die Aenderung zeigt. Ohne done wird wie frueher 2,5 s gewartet. */
 function call(fn,done_){return new Promise(function(res,rej){var done=0;fn(function(c){if(!done){done=1;rej('Fehlercode '+c);}},function(x){if(!done){done=1;res(x);}});var t0=Date.now();(function chk(){if(done)return;var y=0;try{y=done_&&done_();}catch(e){}if(y||Date.now()-t0>2500){done=1;res();return;}setTimeout(chk,40);})();});}
@@ -421,17 +466,27 @@ function tm0(){S.tm={t:Date.now()};}
 function tm1(){if(S.tm){S.tm.all=Date.now()-S.tm.t;S.tmL=S.tm;S.tm=null;}}
 async function switchFan(mode){if(!fan)return;var f=fan;await run('Lüfter '+(mode==='on'?'an':'aus')+' …',async function(){var err=null;tm0();await T('o',f.room?toRoom(f.room):toPlant());
 try{await T('c',cmd(f.d,mode));await T('b',confirmed([f.d],mode));}catch(e){err=e;closeDialogs();}fanSee(f.room,widgets());if(f.room)await T('z',toPlant());S.screen='main';tm1();if(err)throw err;});}
-async function startBoost(room){var mins=S.mins;await run('Starte Kurz heizen …',async function(){await toPlan(room);var v=svw(),m=model(),id=v.getCurrentSchedulerId(),n=now(),start=n.sec,end=Math.min(start+mins*60,86400),val=comfort(m);
+async function startBoost(room,home){var mins=S.mins;await run('Starte Kurz heizen …',async function(){await toPlan(room);var v=svw(),m=model(),id=v.getCurrentSchedulerId(),n=now(),start=n.sec,end=Math.min(start+mins*60,86400),val=comfort(m);
 var ex=(m.exceptions||[]).find(function(e){return e.period===0&&e.date&&e.date.year===n.y&&e.date.month===n.m&&e.date.day===n.d;});var eid;
 var fail=null,has=function(x){return hasPh(((model()||{}).exceptions||[]).find(function(e){return e.id===x;}),start,end,val);};
 if(ex){eid=ex.id;await call(function(err){wsc().setPhaseForSpecialEvent(id,ex.id,start,end,val,function(c){fail=c;err(c);});},function(){return has(ex.id);});}
 else{eid=await call(function(err,ok){wsc().createDateException(id,{year:n.y,month:n.m,day:n.d},start,end,val,function(c){fail=c;err(c);},function(x){eid=x;ok(x);});},function(){return eid!=null;})||eid;}
 /* Erst Erfolg melden, wenn die Anlage die Ausnahme selbst zeigt. */
-if(!await until(function(){return fail!=null||(eid!=null&&has(eid));},8000)||fail!=null)throw fail===14?'Der Ausnahme-Kalender der Anlage ist voll (Fehlercode 14). Im Zeitplan dieses Raums unten auf „Alte Ausnahmen löschen“ tippen.':fail!=null?'Fehlercode '+fail:'Die Anlage hat Kurz heizen nicht bestätigt';
-setBoost(room,{id:eid,start:start,end:end,y:n.y,m:n.m,d:n.d,until:Date.now()+(end-start)*1000});await W(200);await toRoom(room);});}
-async function stopBoost(room){var b=boosts()[room];if(!b){return;}await run('Stoppe …',async function(){await toPlan(room);var v=svw(),m=model(),id=v.getCurrentSchedulerId();var ex=(m.exceptions||[]).find(function(e){return e.id===b.id;});
+if(!await until(function(){return fail!=null||(eid!=null&&has(eid));},8000)||fail!=null)throw fail!=null?'Fehlercode '+fail:'Die Anlage hat Kurz heizen nicht bestätigt';
+setBoost(room,{id:eid,start:start,end:end,y:n.y,m:n.m,d:n.d,until:Date.now()+(end-start)*1000});await W(200);await toRoom(room);if(home){await leaveRoom(room);toast('Kurz heizen läuft bis '+hm(end)+' Uhr.');}});
+if(home&&S.screen==='main'&&!isRoot())await goMain();}
+async function stopBoost(room,home){var b=boosts()[room];if(!b){return;}await run('Stoppe …',async function(){await toPlan(room);var v=svw(),m=model(),id=v.getCurrentSchedulerId();var ex=(m.exceptions||[]).find(function(e){return e.id===b.id;});
 if(ex){if((ex.phases||[]).length<=1)await call(function(err){wsc().deleteSpecialEvent(id,ex.id,err);});else await call(function(err){wsc().deletePhaseForSpecialEvent(id,ex.id,b.start,err);});}
-setBoost(room,null);await W(200);await toRoom(room);});}
+setBoost(room,null);await W(200);await toRoom(room);if(home)await leaveRoom(room);});
+if(home&&S.screen==='main'&&!isRoot())await goMain();}
+/* Von der Startseite aus: Zustand des Raums merken und zurueck zur Uebersicht. */
+async function leaveRoom(room){var hs=heaters(room,widgets());if(hs.length){cache[room]=hstate(hs);saveCache();}await toPlant();S.screen='main';}
+function quickBoost(room){var c=cache[room];if(c&&c.handOff){toast('Hat nicht geklappt: '+nm(room)+' ist von Hand auf AUS. Zuerst im Raum auf „Automatik“ tippen.');return;}
+var close=function(){ED.classList.remove('open');ED.innerHTML='';},draw=function(){var end=Math.min(now().sec+S.mins*60,86400);
+ED.innerHTML='<div class="sh"><h3>🔥 Kurz heizen · '+esc(nm(room))+'</h3><div class="qm"><button data-q="-15" aria-label="15 Minuten weniger">−</button><div><b>'+S.mins+'</b><span>Minuten</span></div><button data-q="15" aria-label="15 Minuten mehr">+</button></div><div class="r"><button id="hz2-cx">Abbrechen</button><button class="ok" id="hz2-ok">Starten · bis '+hm(end)+' Uhr</button></div></div>';
+ED.querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(e){e.stopPropagation();S.mins=Math.max(15,Math.min(240,S.mins+(+b.getAttribute('data-q'))));draw();};});
+ED.querySelector('#hz2-cx').onclick=close;ED.querySelector('#hz2-ok').onclick=function(){close();var go=function(){startBoost(room,true);};if(S.crawl){S.crawlStop=1;S.crawl.then(go);}else go();};};
+draw();ED.classList.add('open');ED.onclick=function(e){if(e.target===ED)close();};}
 async function openRoom(room){S.room=room;S.colOpen=false;await run('Öffne '+nm(room)+' …',async function(){await toRoom(room);S.screen='room';R.scrollTop=0;});S.rtrOpen=false;}
 async function loadRoomTrend(room,days){if(!TRM[room])return;S.rtrL=1;last='';try{var id=TRP+TRM[room],nl=Math.floor(Date.now()/1000)-new Date().getTimezoneOffset()*60,st=nl-days*86400,r;try{await tlog(id,st,nl+3600,true);}catch(e){}await W(2000);r=await tlog(id,st,nl+3600,false);if(r.length&&r[r.length-1].timeStamp<nl-7200){await W(2000);r=await tlog(id,st,nl+3600,false);}S.rtr={room:room,days:days,at:Date.now(),pts:r.filter(function(x){return x.timeStamp>=st;}).map(function(x){return {t:x.timeStamp,v:+x.value};}).filter(function(p){return !isNaN(p.v);})};}catch(e){S.rtr={room:room,days:days,at:Date.now(),pts:[]};}S.rtrDays=days;S.rtrL=0;last='';tick();}
 
@@ -528,7 +583,7 @@ h+='<div class="plan" data-a="plan"><span class="pi"><svg width="24" height="24"
 var lt=a.find(function(o){return o.t==='C'&&/haust(ü|ue)re? licht/i.test(o.d||'');}),hx='';if(lt){var lon=isOn(lt.v);hx='<button class="hl'+(lon?' on':'')+'" data-a="light" aria-pressed="'+lon+'" aria-label="Eingangslicht '+(lon?'ausschalten':'einschalten')+'">💡 '+(lon?'An':'Aus')+'</button>';}
 h+='<h2>Räume</h2><div class="rgrid" data-g="r">'+rooms.map(function(o,i){var names=MAP[o.d]||[],live=a.filter(function(x){return x.t==='C'&&names.indexOf(x.d)>=0;}),s=live.length&&live.length>=names.length?hstate(live):(cache[o.d]&&Date.now()-cache[o.d].t<1800000?cache[o.d]:{on:false,hand:false,unk:true}),bl=boostLeft(o.d),k=rcls(o.d,o.e);
 var st=bl?'Kurz heizen · noch '+bl+' min':s.unk?(o.v||'…'):(s.on?'Heizt':'Aus')+(s.hand?' · von Hand':'');
-return '<div class="rt '+k+(s.on?' heat':'')+'" data-k="'+esc(o.d)+'"><div class="tap" data-a="room" data-r="'+i+'"><div class="top"><span class="ic">'+icon(o.d)+'</span><span class="more">›</span></div><div class="rn">'+esc(nm(o.d))+'</div><div class="deg">'+(o.e?tmp(o.e):'–')+'</div><div class="st">'+(bl||s.on?'🔥 ':s.hand?'✋ ':'')+esc(st)+'</div></div><button class="tg '+(s.on?'on':'off')+'" data-a="tt" data-r="'+i+'" aria-pressed="'+s.on+'"><span>'+(s.on?'AN':'AUS')+'</span><span class="trk"><i></i></span></button></div>';}).join('')+'</div>';
+return '<div class="rt '+k+(s.on?' heat':'')+'" data-k="'+esc(o.d)+'"><div class="tap" data-a="room" data-r="'+i+'"><div class="top"><span class="ic">'+icon(o.d)+'</span><span class="more">›</span></div><div class="rn">'+esc(nm(o.d))+'</div><div class="deg">'+(o.e?tmp(o.e):'–')+'</div><div class="st">'+(bl||s.on?'🔥 ':s.hand?'✋ ':'')+esc(st)+'</div></div><button class="tg '+(s.on?'on':'off')+'" data-a="tt" data-r="'+i+'" aria-pressed="'+s.on+'"><span>'+(s.on?'AN':'AUS')+'</span><span class="trk"><i></i></span></button>'+(names.length?(bl?'<button class="kh run" data-a="qs" data-r="'+i+'">Stoppen</button>':'<button class="kh" data-a="qb" data-r="'+i+'">🔥 Kurz heizen</button>'):'')+'</div>';}).join('')+'</div>';
 fanSee('',a);var fk=fan&&Date.now()-fan.t<1800000,fon=!!fk&&isOn(fan.v),fh=fan?'<div class="dt'+(fon?' on':'')+'" data-a="fan" role="button" aria-pressed="'+fon+'"><span class="ic">🌀</span><div class="dn">Lüfter</div><div class="ds">'+(fk?esc(tr(fan.v))+(fan.h?' · Hand':''):'…')+'</div></div>':'';
 var dev=a.filter(function(o){return o.t==='C'&&!ro(o)&&o.d&&!(fan&&!fan.room&&o.d===fan.d)&&ALLH.indexOf(o.d)<0&&!/haust(ü|ue)re? licht/i.test(o.d);}),seen={};dev=osort(dev.filter(function(o){if(seen[o.d])return false;seen[o.d]=1;return true;}),'d',function(o){return a.indexOf(o);});
 if(dev.length||fh)h+='<h2>Weitere Geräte</h2><div class="dgrid" data-g="d">'+dev.map(function(o){var on=isOn(o.v);return '<div class="dt'+(on?' on':'')+'" data-k="'+esc(o.d)+'" data-i="'+a.indexOf(o)+'"><span class="ic">'+dico(o.d)+'</span><div class="dn">'+esc(o.d)+'</div><div class="ds">'+esc(tr(o.v))+(o.h?' · Hand':'')+'</div></div>';}).join('')+fh+'</div>';
@@ -563,9 +618,10 @@ if(!S.busy&&!u&&creds()&&am()&&Date.now()-(S.lt||0)>30000&&!ED.classList.contain
 if(!S.busy){if(S.screen==='plan'&&!coreSel('scheduler'))S.screen='main';if(S.screen==='room'&&(isRoot()||!coreSel('plantview')))S.screen='main';if(S.screen==='main'&&(!coreSel('plantview')||!isRoot())&&Date.now()-S.fix>6000&&u){S.fix=Date.now();goMain();return;}}
 if(S.busy){var bz=R.querySelector('.busy');if(!bz){R.insertAdjacentHTML('beforeend','<div class="busy"><div><span class="spin"></span><span class="bt"></span></div></div>');bz=R.querySelector('.busy');}bz.querySelector('.bt').textContent=S.busy;return;}
 if(!widgets().length&&S.screen!=='plan'&&S.screen!=='trend')b={h:'<div class="muted">Lade Anlage …</div>',title:'Heizung',back:false};else b=S.screen==='trend'?trendView():S.screen==='plan'?planView():S.screen==='room'?roomView():mainView();
-var hd='<header>'+(b.back?'<button class="bk" data-a="back" aria-label="Zurück">‹</button>':'')+'<h1>'+esc(b.title)+'</h1>'+(b.edit?'<button class="done" data-a="back">Fertig</button>':(b.hx||'')+'<button data-a="orig">Original</button>')+'</header>'+(b.edit?'<div class="ehint">Kachel ziehen, um sie zu verschieben.</div>':'');
+var hd='<header>'+(b.back?'<button class="bk" data-a="back" aria-label="Zurück">‹</button>':'')+'<h1>'+esc(b.title)+'</h1>'+(b.edit?'<button class="done" data-a="back">Fertig</button>':(b.hx||''))+'</header>'+(b.edit?'<div class="ehint">Kachel ziehen, um sie zu verschieben.</div>':'');
 if(!u)hd+='<div class="warn"><span>Nicht angemeldet – nur Anzeige.</span><button data-a="login">Anmelden</button></div>';
-var html=hd+b.h+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'');
+var th=theme(),foot=(S.screen==='main'&&!b.edit?'<div class="seg th">'+[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(function(x){return '<button data-a="theme" data-t="'+x[0]+'" aria-pressed="'+(th===x[0])+'"'+(th===x[0]?' class="sel"':'')+'>'+x[1]+'</button>';}).join('')+'</div>':'')+(b.edit?'':'<div class="orig"><button data-a="orig">Original-Ansicht des Panels</button></div>');
+var html=hd+b.h+foot+(S.toast?(isErr(S.toast)?'<div class="toast err" data-a="toastx" role="alert">'+esc(S.toast)+'<small>Zum Schließen antippen</small></div>':'<div class="toast">'+esc(S.toast)+'</div>'):'');
 if(html!==last){var sy=R.scrollTop;R.innerHTML=html;R.scrollTop=sy;last=html;var rs=R.querySelector('#hz2-room');if(rs)rs.onchange=function(){openPlan(rs.value);};var trs=R.querySelector('#hz2-trr');if(trs)trs.onchange=function(){openTrend(trs.value,S.trDays);};bindChart();}
 if(S.screen==='main'&&u&&!S.edit&&!D.hidden&&Date.now()-(S.crawlAt||0)>CRT&&Date.now()-(S.act||0)>2500&&isRoot())crawl();}
 /* ---------- Kacheln anordnen: lange druecken = Anordnen-Modus, dann ziehen ---------- */
@@ -619,8 +675,10 @@ if(scan&&i>=need.length&&!lg.some(function(x){return /:no/.test(x);}))S.fanScan=
 try{if(!isRoot()||!coreSel('plantview'))await toPlant();}catch(e){}saveCache();if(D.hidden||S.crawlStop||lg.some(function(x){return /no|err/.test(x.split(':').pop());}))S.crawlAt=Date.now()-CRT+15000;try{localStorage.setItem('hz2_cl',JSON.stringify([Date.now(),lg]));}catch(e){}S.crawl=null;fin();last='';tick();}
 R.addEventListener('click',function(e){e.stopPropagation();if(DG||Date.now()-(S.dragEnd||0)<500)return;var t=e.target.closest('[data-a],[data-i]');if(!t||S.busy)return;var a=t.getAttribute('data-a'),r=+t.getAttribute('data-r');
 if(S.edit&&a!=='ordreset'){if(a==='back')editOff();return;}
+if(a==='toastx'){S.toast='';last='';return tick(true);}
 if(S.crawl){S.crawlStop=1;var qa=a,qr=t.getAttribute('data-r'),qi=t.getAttribute('data-i');S.crawl.then(function(){var q=R.querySelector(qa?'[data-a="'+qa+'"]'+(qr!=null?'[data-r="'+qr+'"]':''):'[data-i="'+qi+'"]');if(q)q.click();});return;}
 if(a==='orig')return window.__hz2.toggle();
+if(a==='theme'){try{localStorage.setItem('hz2_theme',t.getAttribute('data-t'));}catch(x){}applyTheme();last='';return tick();}
 if(a==='light'){var lo=t.getAttribute('aria-pressed')==='true';return run(lo?'Licht aus …':'Licht an …',async function(){await toPlant();var o=widgets().find(function(x){return x.t==='C'&&/haust(ü|ue)re? licht/i.test(x.d||'');});if(!o)throw 'Licht nicht gefunden';await cmd(o.d,lo?'off':'on');await confirmed([o.d],lo?'off':'on');});}
 if(a==='fan')return switchFan(t.getAttribute('aria-pressed')==='true'?'off':'on');
 if(a==='pic'){PI.click();return;}
@@ -642,6 +700,8 @@ if(a==='rt')return switchRoom(S.room,t.getAttribute('aria-pressed')==='true'?'of
 if(a==='auto')return switchRoom(S.room,'auto',true).then(function(){S.screen='room';});
 if(a==='bm'){S.mins=Math.max(15,S.mins-15);last='';return tick();}
 if(a==='bp'){S.mins=Math.min(240,S.mins+15);last='';return tick();}
+if(a==='qb')return quickBoost(S.rooms[r]);
+if(a==='qs')return stopBoost(S.rooms[r],true);
 if(a==='bgo')return startBoost(S.room);
 if(a==='bstop')return stopBoost(S.room);
 if(a==='plan')return openPlan(S.screen==='room'?S.room:null);
