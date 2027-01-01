@@ -24,6 +24,7 @@ Die APK muss nur neu gebaut werden, wenn sich etwas in `android/` ändert (passi
 
 ## Stand
 
+- **Version 26:** „Kurz heizen“ meldet erst Erfolg, wenn die Anlage die Ausnahme selbst zeigt, sonst erscheint eine Fehlermeldung. Nur an einer nachgestellten Anlage getestet, nicht am echten Panel.
 - **Version 25:** Im Zeitplan hat jeder Tag einen Knopf „Kopieren“: Der ganze Tag wird auf gewählte Tage übertragen und ersetzt dort alle Zeiten. Nur an einer nachgestellten Anlage getestet, nicht am echten Panel.
 - **Version 24:** Lüfter ist eine normale Gerätekachel, immer an letzter Stelle. Unten steht nach einem Befehl, wie lange die einzelnen Schritte gedauert haben.
 - **Version 23:** Lüfter-Kachel (An/Aus) ganz unten. Befehle, Zeitplan und Aktualisierung ohne feste Wartezeiten. Erfolg erst nach Bestätigung durch die Anlage. Nur an einer nachgestellten Anlage getestet, nicht am echten Panel. Der Lüfter wird am echten Panel erkannt.

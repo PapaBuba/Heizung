@@ -318,7 +318,7 @@ var PI=D.createElement('input');PI.type='file';PI.accept='image/*';PI.style.disp
 PI.onchange=function(){var f=PI.files&&PI.files[0],room=S.room;if(!f||!room){PI.value='';return;}var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,s,cx,cy;if(h>w*1.15){s=w*0.64;cx=w/2;cy=h*0.41;}else{s=Math.min(w,h);cx=w/2;cy=h/2;}var x=Math.max(0,Math.min(w-s,cx-s/2)),y=Math.max(0,Math.min(h-s,cy-s/2)),c=D.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(im,x,y,s,s,0,0,160,160);var all=imgs();all[room]=c.toDataURL('image/jpeg',0.85);try{localStorage.setItem('hz2_img',JSON.stringify(all));toast('Bild gespeichert.');}catch(e){toast('Bild konnte nicht gespeichert werden.');}};im.src=rd.result;};rd.readAsDataURL(f);PI.value='';};
 H.classList.add('hz2-on');vp();
 var S={screen:'main',room:'',busy:'',toast:'',mins:15,rooms:[],planRoom:'',fix:0};
-var VER=25,APPV=/; wv\)/.test(navigator.userAgent);
+var VER=26,APPV=/; wv\)/.test(navigator.userAgent);
 var cache=(function(){try{return JSON.parse(localStorage.getItem('hz2_hs')||'{}')||{};}catch(e){return {};}})(),cur=[],last='',tT=0;
 function saveCache(){try{localStorage.setItem('hz2_hs',JSON.stringify(cache));}catch(e){}}
 window.__hz2={form:function(){loginForm();},toggle:function(){S.page='';H.classList.toggle('hz2-on');vp();last='';tick();},stop:function(){clearInterval(IV);H.classList.remove('hz2-on','hz2-dlg','hz2-busy');vp();[R,BD,ED,F,st,PI].forEach(function(e){e.remove();});window.__hz2=null;}};
@@ -416,8 +416,11 @@ async function switchFan(mode){if(!fan)return;var f=fan;await run('Lüfter '+(mo
 try{await T('c',cmd(f.d,mode));await T('b',confirmed([f.d],mode));}catch(e){err=e;closeDialogs();}fanSee(f.room,widgets());if(f.room)await T('z',toPlant());S.screen='main';tm1();if(err)throw err;});}
 async function startBoost(room){var mins=S.mins;await run('Starte Kurz heizen …',async function(){await toPlan(room);var v=svw(),m=model(),id=v.getCurrentSchedulerId(),n=now(),start=n.sec,end=Math.min(start+mins*60,86400),val=comfort(m);
 var ex=(m.exceptions||[]).find(function(e){return e.period===0&&e.date&&e.date.year===n.y&&e.date.month===n.m&&e.date.day===n.d;});var eid;
-if(ex){await call(function(err){wsc().setPhaseForSpecialEvent(id,ex.id,start,end,val,err);},function(){return hasPh(((model()||{}).exceptions||[]).find(function(e){return e.id===ex.id;}),start,end,val);});eid=ex.id;}
-else{eid=await call(function(err,ok){wsc().createDateException(id,{year:n.y,month:n.m,day:n.d},start,end,val,err,ok);});}
+var fail=null,has=function(x){return hasPh(((model()||{}).exceptions||[]).find(function(e){return e.id===x;}),start,end,val);};
+if(ex){eid=ex.id;await call(function(err){wsc().setPhaseForSpecialEvent(id,ex.id,start,end,val,function(c){fail=c;err(c);});},function(){return has(ex.id);});}
+else{eid=await call(function(err,ok){wsc().createDateException(id,{year:n.y,month:n.m,day:n.d},start,end,val,function(c){fail=c;err(c);},function(x){eid=x;ok(x);});},function(){return eid!=null;})||eid;}
+/* Erst Erfolg melden, wenn die Anlage die Ausnahme selbst zeigt. */
+if(!await until(function(){return fail!=null||(eid!=null&&has(eid));},8000)||fail!=null)throw fail!=null?'Fehlercode '+fail:'Die Anlage hat Kurz heizen nicht bestätigt';
 setBoost(room,{id:eid,start:start,end:end,y:n.y,m:n.m,d:n.d,until:Date.now()+(end-start)*1000});await W(200);await toRoom(room);});}
 async function stopBoost(room){var b=boosts()[room];if(!b){return;}await run('Stoppe …',async function(){await toPlan(room);var v=svw(),m=model(),id=v.getCurrentSchedulerId();var ex=(m.exceptions||[]).find(function(e){return e.id===b.id;});
 if(ex){if((ex.phases||[]).length<=1)await call(function(err){wsc().deleteSpecialEvent(id,ex.id,err);});else await call(function(err){wsc().deletePhaseForSpecialEvent(id,ex.id,b.start,err);});}
