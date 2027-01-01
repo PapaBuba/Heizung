@@ -318,7 +318,7 @@ var PI=D.createElement('input');PI.type='file';PI.accept='image/*';PI.style.disp
 PI.onchange=function(){var f=PI.files&&PI.files[0],room=S.room;if(!f||!room){PI.value='';return;}var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,s,cx,cy;if(h>w*1.15){s=w*0.64;cx=w/2;cy=h*0.41;}else{s=Math.min(w,h);cx=w/2;cy=h/2;}var x=Math.max(0,Math.min(w-s,cx-s/2)),y=Math.max(0,Math.min(h-s,cy-s/2)),c=D.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(im,x,y,s,s,0,0,160,160);var all=imgs();all[room]=c.toDataURL('image/jpeg',0.85);try{localStorage.setItem('hz2_img',JSON.stringify(all));toast('Bild gespeichert.');}catch(e){toast('Bild konnte nicht gespeichert werden.');}};im.src=rd.result;};rd.readAsDataURL(f);PI.value='';};
 H.classList.add('hz2-on');vp();
 var S={screen:'main',room:'',busy:'',toast:'',mins:15,rooms:[],planRoom:'',fix:0};
-var VER=26,APPV=/; wv\)/.test(navigator.userAgent);
+var VER=27,APPV=/; wv\)/.test(navigator.userAgent);
 var cache=(function(){try{return JSON.parse(localStorage.getItem('hz2_hs')||'{}')||{};}catch(e){return {};}})(),cur=[],last='',tT=0;
 function saveCache(){try{localStorage.setItem('hz2_hs',JSON.stringify(cache));}catch(e){}}
 window.__hz2={form:function(){loginForm();},toggle:function(){S.page='';H.classList.toggle('hz2-on');vp();last='';tick();},stop:function(){clearInterval(IV);H.classList.remove('hz2-on','hz2-dlg','hz2-busy');vp();[R,BD,ED,F,st,PI].forEach(function(e){e.remove();});window.__hz2=null;}};
@@ -336,7 +336,7 @@ var tr=function(v){return v==='#COM'?'…':(TR[v]||v);};
 var tc=function(v){var t=parseFloat(v);return isNaN(t)?'':t<17?'cold':t>=21?'warm':'';};
 var tmp=function(v){return isTemp(v)?esc(v.replace(/\s*°C$/,''))+'<small>°C</small>':esc(tr(v));};
 var hm=function(s){s=Math.round(s/60);return ('0'+Math.floor(s/60)%25).slice(-2)+':'+('0'+s%60).slice(-2);};
-function toast(m){S.toast=m;clearTimeout(tT);tT=setTimeout(function(){S.toast='';last='';tick();},4500);last='';tick();}
+function toast(m){S.toast=m;clearTimeout(tT);tT=setTimeout(function(){S.toast='';last='';tick();},/^Hat nicht/.test(m)?15000:4500);last='';tick();}
 function txt(n,s){var e=n.querySelector(s);return e?e.textContent.trim():'';}
 function widgets(){return [].slice.call(D.querySelectorAll('.pvwidget > .info-node')).filter(vis).map(function(n){var c=n.className,r=n.getBoundingClientRect();return{n:n,d:txt(n,'.description'),v:txt(n,'.value'),t:/link-object/.test(c)?'L':/commandable/.test(c)?'C':'R',h:!!n.querySelector('.indicator.operating-overridden:not(.hidden),.indicator.operating-system-operator:not(.hidden)'),x:r.left+r.width/2,y:r.top+r.height/2,r:r};});}
 function pair(a){var lab=a.filter(function(o){return o.d;}),un=a.filter(function(o){return !o.d;}),pr=[];un.forEach(function(u){lab.forEach(function(l){var dx=Math.max(l.r.left-u.x,0,u.x-l.r.right),dy=Math.max(l.r.top-u.y,0,u.y-l.r.bottom);pr.push([dx*dx+dy*dy*1.5,u,l]);});});pr.sort(function(p,q){return p[0]-q[0];});pr.forEach(function(p){if(!p[1].p&&p[2].e==null&&p[0]<60000){p[1].p=1;p[2].e=p[1].v;}});return lab.concat(un.filter(function(u){return !u.p;}));}
@@ -390,7 +390,7 @@ ED.classList.add('open');var close=function(){ED.classList.remove('open');ED.inn
 ED.querySelector('#hz2-cx').onclick=close;ED.onclick=function(e){if(e.target===ED)close();};
 ED.querySelector('#hz2-lf').onsubmit=function(e){e.preventDefault();var g=function(id){return ED.querySelector(id).value;},o={ln:g('#hz2-ln').trim(),lp:g('#hz2-lp'),un:g('#hz2-un').trim(),up:g('#hz2-up'),rm:true};
 if(!o.lp&&c.lp&&o.ln===c.ln)o.lp=c.lp;if(!o.up&&c.up&&o.un===c.un)o.up=c.up;close();doLogin(o,true);};}
-async function run(label,fn){if(S.busy)return;if(!user()){if(creds()){await doLogin();if(!user())return;}else{loginForm();return;}}S.busy=label;H.classList.add('hz2-busy');last='';tick();try{closeDialogs();await fn();}catch(e){toast('Hat nicht geklappt: '+(e&&e.message||e));}finally{closeDialogs();S.busy='';H.classList.remove('hz2-busy');last='';tick();}}
+async function run(label,fn){if(S.busy)return;if(!user()){if(creds()){await doLogin();if(!user())return;}else{loginForm();return;}}S.busy=label;H.classList.add('hz2-busy');last='';tick();try{closeDialogs();await fn();}catch(e){var em=e&&e.message||e;if(/(^|Fehlercode )14$/.test(em))em='Der Ausnahme-Kalender der Anlage ist voll (Fehlercode 14). Im Zeitplan dieses Raums unten auf „Alte Ausnahmen löschen“ tippen.';toast('Hat nicht geklappt: '+em);}finally{closeDialogs();S.busy='';H.classList.remove('hz2-busy');last='';tick();}}
 function wsc(){return jQuery.ba.webServiceClient;}
 /* done(): meldet, dass die Anlage die Aenderung zeigt. Ohne done wird wie frueher 2,5 s gewartet. */
 function call(fn,done_){return new Promise(function(res,rej){var done=0;fn(function(c){if(!done){done=1;rej('Fehlercode '+c);}},function(x){if(!done){done=1;res(x);}});var t0=Date.now();(function chk(){if(done)return;var y=0;try{y=done_&&done_();}catch(e){}if(y||Date.now()-t0>2500){done=1;res();return;}setTimeout(chk,40);})();});}
@@ -398,6 +398,13 @@ function dayOf(d){return ((model()||{}).weekdays||[]).find(function(x){return x.
 function hasPh(o,s,e,v){if(!o)return false;var t=s;(o.phases||[]).slice().sort(function(a,b){return a.startTime-b.startTime;}).forEach(function(p){if(p.value===v&&p.startTime<=t&&(p.endTime||86400)>t)t=p.endTime||86400;});return t>=e;}
 async function allDays(ds,f){if(!await until(function(){return ds.every(function(d){return f(dayOf(d));});},3000))throw 'Die Anlage hat die Änderung nicht für alle Tage bestätigt';}
 function noPh(o,s){var dv=(model()||{}).defaultValue;return !!o&&!(o.phases||[]).some(function(p){return p.startTime===s&&p.value!==dv;});}
+/* Abgelaufene Einmal-Ausnahmen (Datum vor heute). Sie wirken nicht mehr, belegen aber Plaetze im Kalender der Anlage. */
+function oldEx(m){var n=now(),today=n.y*10000+n.m*100+n.d;return (m.exceptions||[]).filter(function(e){return e.period===0&&e.date&&e.date.year*10000+e.date.month*100+e.date.day<today;});}
+function dstr(d){return ('0'+d.day).slice(-2)+'.'+('0'+d.month).slice(-2)+'.'+d.year;}
+function delOld(){var m=model(),old=m?oldEx(m):[];if(!old.length)return;var ds=old.map(function(e){return e.date;}).sort(function(a,b){return (a.year-b.year)||(a.month-b.month)||(a.day-b.day);});
+if(!window.confirm(old.length+' abgelaufene Ausnahme(n) in diesem Zeitplan löschen?\nVom '+dstr(ds[0])+' bis '+dstr(ds[ds.length-1])+'.\nDas lässt sich nicht rückgängig machen.'))return;
+var ids=old.map(function(e){return e.id;});return planWrite('Lösche alte Ausnahmen …',async function(id){var gone=function(x){return !((model()||{}).exceptions||[]).some(function(e){return e.id===x;});};
+for(var i=0;i<ids.length;i++){var x=ids[i];S.busy='Lösche alte Ausnahmen ('+(i+1)+' von '+ids.length+') …';tick();await call(function(err){wsc().deleteSpecialEvent(id,x,err);},function(){return gone(x);});if(!await until(function(){return gone(x);},5000))throw 'Die Anlage hat das Löschen nicht bestätigt';}toast(ids.length+' alte Ausnahme(n) gelöscht.');});}
 function comfort(m){var s=m.states||[],i;for(i=s.length-1;i>0;i--)if(s[i]&&/^komfort$/i.test(s[i].name))return i;return s.length-1;}
 async function switchRoom(room,mode,stay){await run(mode==='auto'?'Automatik …':'Schalte '+(mode==='on'?'AN':'AUS')+' …',async function(){tm0();await T('o',toRoom(room));var hs=heaters(room,widgets()).filter(function(h){return mode!=='auto'||h.h;}).map(function(h){return h.d;}),err=null;if(!hs.length&&mode!=='auto')throw 'Kein Heizpanel in '+room;
 try{for(var i=0;i<hs.length;i++)await T('c',cmd(hs[i],mode));await T('b',confirmed(hs,mode));}catch(e){err=e;closeDialogs();}
@@ -420,7 +427,7 @@ var fail=null,has=function(x){return hasPh(((model()||{}).exceptions||[]).find(f
 if(ex){eid=ex.id;await call(function(err){wsc().setPhaseForSpecialEvent(id,ex.id,start,end,val,function(c){fail=c;err(c);});},function(){return has(ex.id);});}
 else{eid=await call(function(err,ok){wsc().createDateException(id,{year:n.y,month:n.m,day:n.d},start,end,val,function(c){fail=c;err(c);},function(x){eid=x;ok(x);});},function(){return eid!=null;})||eid;}
 /* Erst Erfolg melden, wenn die Anlage die Ausnahme selbst zeigt. */
-if(!await until(function(){return fail!=null||(eid!=null&&has(eid));},8000)||fail!=null)throw fail!=null?'Fehlercode '+fail:'Die Anlage hat Kurz heizen nicht bestätigt';
+if(!await until(function(){return fail!=null||(eid!=null&&has(eid));},8000)||fail!=null)throw fail===14?'Der Ausnahme-Kalender der Anlage ist voll (Fehlercode 14). Im Zeitplan dieses Raums unten auf „Alte Ausnahmen löschen“ tippen.':fail!=null?'Fehlercode '+fail:'Die Anlage hat Kurz heizen nicht bestätigt';
 setBoost(room,{id:eid,start:start,end:end,y:n.y,m:n.m,d:n.d,until:Date.now()+(end-start)*1000});await W(200);await toRoom(room);});}
 async function stopBoost(room){var b=boosts()[room];if(!b){return;}await run('Stoppe …',async function(){await toPlan(room);var v=svw(),m=model(),id=v.getCurrentSchedulerId();var ex=(m.exceptions||[]).find(function(e){return e.id===b.id;});
 if(ex){if((ex.phases||[]).length<=1)await call(function(err){wsc().deleteSpecialEvent(id,ex.id,err);});else await call(function(err){wsc().deletePhaseForSpecialEvent(id,ex.id,b.start,err);});}
@@ -549,6 +556,7 @@ h+='<h2>Woche</h2><div class="list wk">'+m.weekdays.map(function(w){var ps=(w.ph
 return '<div class="day"><div class="dh"><b>'+DN[w.weekday-1]+'</b><div class="bar">'+ps.map(function(p){return '<i class="v'+p.value+'" style="left:'+(p.startTime/864)+'%;width:'+((p.endTime-p.startTime)/864)+'%;background:'+(p.value===5?'#e8722c':p.value===4?'#7c5ce0':p.value===3?'#5c6fd6':'#3b82c4')+'"></i>';}).join('')+'</div><button class="cp" data-a="cp" data-d="'+w.weekday+'" aria-label="'+DL[w.weekday-1]+' auf andere Tage kopieren">Kopieren</button></div><div class="ph">'+ps.map(function(p,i){return '<span class="v'+p.value+'" data-a="ed" data-d="'+w.weekday+'" data-p="'+i+'">'+hm(p.startTime)+'–'+hm(p.endTime)+(p.value===5?'':' · '+esc(names[p.value]))+'</span>';}).join('')+'<button class="add" data-a="new" data-d="'+w.weekday+'">+ Zeit</button></div></div>';}).join('')+'</div>';
 var n=now(),today=n.y*10000+n.m*100+n.d,ex=(m.exceptions||[]).filter(function(e){var dd=e.date?e.date.year*10000+e.date.month*100+e.date.day:0,mm=(e.specification||'').match(/(\d{2})\.(\d{2})\.(\d{4})\s*$/);if(!dd&&mm)dd=(+mm[3])*10000+(+mm[2])*100+(+mm[1]);return dd>=today;});
 h+='<h2>Ausnahmen (Kalender)</h2><div class="list exl">'+(ex.length?ex.map(function(e){var dd=e.date&&e.date.year*10000+e.date.month*100+e.date.day===today?'Heute':esc(e.specification||'');return '<div class="row"><span class="nm" style="font-weight:600">'+dd+'<span class="sub">'+(e.phases||[]).filter(function(p){return p.value!==dv;}).map(function(p){return hm(p.startTime)+'–'+hm(p.endTime)+' '+esc(names[p.value]);}).join(', ')+'</span></span><button data-a="exdel" data-x="'+e.id+'" aria-label="Ausnahme löschen">✕</button></div>';}).join(''):'<div class="row"><span class="nm lbl">Keine aktuellen Ausnahmen</span></div>')+'</div>';
+var no=oldEx(m).length;if(no)h+='<div class="ohint"><button data-a="exold">Alte Ausnahmen löschen ('+no+')</button></div>';
 return {h:h,title:'Zeitplan',back:true};}
 function tick(fc){hookLogin();if(!H.classList.contains('hz2-on'))return;if(DG||LPS||PD||(S.crawl&&fc!==true))return;sheets();var b,u=user();
 if(!S.busy&&!u&&creds()&&am()&&Date.now()-(S.lt||0)>30000&&!ED.classList.contains('open')){S.lt=Date.now();doLogin();return;}
@@ -640,6 +648,7 @@ if(a==='plan')return openPlan(S.screen==='room'?S.room:null);
 if(a==='cp')return openCopy(+t.getAttribute('data-d'));
 if(a==='new')return openEditor(+t.getAttribute('data-d'));
 if(a==='ed'){var m=model(),w=m.weekdays.find(function(x){return x.weekday===+t.getAttribute('data-d');}),ps=w.phases.filter(function(p){return p.value!==m.defaultValue;});return openEditor(w.weekday,ps[+t.getAttribute('data-p')]);}
+if(a==='exold')return delOld();
 if(a==='exdel'){var xid=+t.getAttribute('data-x');return planWrite('Lösche Ausnahme …',async function(id){await call(function(err){wsc().deleteSpecialEvent(id,xid,err);});Object.keys(boosts()).forEach(function(k){if(boosts()[k].id===xid)setBoost(k,null);});});}
 var o=cur[+t.getAttribute('data-i')];if(o)setTimeout(function(){o.n.click();setTimeout(tick,300);},0);});
 R.addEventListener('touchmove',function(e){e.stopPropagation();},{passive:true});
