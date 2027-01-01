@@ -24,6 +24,7 @@ Die APK muss nur neu gebaut werden, wenn sich etwas in `android/` ändert (passi
 
 ## Stand
 
+- **Version 29 + neue APK:** Bereich „Licht“ für LED-Leisten über Bluetooth (nur in der Android-App, `android/.../Ble.java`, Befehle in `app.js`, gespeichert in `hz2_leds`). Typen: `bx` = BanlanX SP642E, `elk` = duoCo Strip. Noch nicht an echten LEDs getestet. Achtung: Die APK wird bei jedem Bau neu signiert (Debug-Schlüssel), zum Aktualisieren muss die alte App deinstalliert werden.
 - **Version 28:** Vor jedem „Kurz heizen“ werden abgelaufene Einmal-Ausnahmen dieses Raums automatisch gelöscht (vom Nutzer so gewünscht; am echten Panel lagen 48 davon und der Kalender war voll).
 - **Version 27:** Fehlercode 14 bedeutet: Ausnahme-Kalender der Anlage voll (am echten Panel beim „Kurz heizen“ aufgetreten). Im Zeitplan gibt es dafür „Alte Ausnahmen löschen“ (nur abgelaufene Einmal-Ausnahmen, mit Rückfrage). Nur an einer nachgestellten Anlage getestet. Außerdem: Fehler in Klartext, bleiben bis zum Antippen stehen; „Kurz heizen“ direkt auf den Raumkacheln; Hell/Dunkel/Automatisch unten (`hz2_theme`; in der Android-App folgt „Automatisch“ dem Handy nicht, weil die APK ein helles Design vorgibt); „Original“-Knopf unten.
 - **Version 26:** „Kurz heizen“ meldet erst Erfolg, wenn die Anlage die Ausnahme selbst zeigt, sonst erscheint eine Fehlermeldung. Nur an einer nachgestellten Anlage getestet, nicht am echten Panel.

@@ -33,6 +33,7 @@ public class MainActivity extends Activity {
     static final int BG = 0xFFEEF2F9;
 
     WebView web;
+    Ble ble;
     TextView cover;
     ValueCallback<Uri[]> fileCb;
     final Handler handler = new Handler(Looper.getMainLooper());
@@ -77,6 +78,9 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+        ble = new Ble(this, web);
+        web.addJavascriptInterface(ble, "HzBle");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -137,6 +141,17 @@ public class MainActivity extends Activity {
                 }
             }
         });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] permissions, int[] results) {
+        if (req == Ble.PERM) ble.onPermission(results);
+    }
+
+    @Override
+    protected void onDestroy() {
+        ble.close();
+        super.onDestroy();
     }
 
     @Override

@@ -296,6 +296,13 @@ html.hz2-on #hz2-ptr{display:flex;position:fixed;left:50%;top:0;z-index:21474830
 #hz2 .seg.th{margin-top:18px}#hz2 .seg.th button{height:40px;min-width:0;padding:0 4px;font-size:13px}
 #hz2 .orig{text-align:center;margin:14px 12px 24px}
 #hz2 .ver{margin-bottom:0}
+#hz2 .lc{gap:12px;padding:14px}#hz2 .lc.on{box-shadow:inset 0 0 0 3px #ffc53d}
+#hz2 .lh{display:flex;align-items:center;gap:10px}#hz2 .lh .ln{flex:1;min-width:0;text-align:left;background:none;box-shadow:none;padding:0;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#hz2 .lc .tg{width:auto;min-width:112px;background:#eef0f2}#hz2 .lc .tg.on .trk{background:#d9480f;justify-content:flex-end}
+#hz2 .lc label{display:block;font-size:13px;font-weight:600}#hz2 .lc input[type=range]{width:100%;height:36px;margin:4px 0 0;accent-color:#d9480f}
+#hz2 .lc input.cct{accent-color:#ffa94d}
+#hz2 .lsw{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}#hz2 .lsw button{height:32px;min-width:0;padding:0;border-radius:16px;border:2px solid rgba(255,255,255,.9)}#hz2 .lsw button.sel{box-shadow:0 0 0 3px #1b1c1f}
+#hz2 .seg.lall{padding:0 12px}
 `;
 var MAP={'OG Kinderzimmer1':['Kind 1 Heizpanel'],'OG Schlafzimm M&A':['M&A Heizpanel'],'OG Schlafzimm T&K':['T&K Heizpanel'],'Wohnen Essen':['Freigabe FBH1 Fenster SW','Freigabe FBH2 Fenster SO','Freigabe FBH3 Essen','Freigabe FBH4 Wohnzimmer'],'OG Badezimmer':['OG Bad Nachtspeicher'],'EG Badezimmer':['EG Bad FBH'],'OG Kind 2 Gäste':['Kind 2 Heizpanel'],'Beauty Nail Studio':['Heizpanel Büro 1','Heizpanel Büro 2'],'EG Vorzimmer':['FBH Vorzi']};
 var ALLH=[].concat.apply([],Object.keys(MAP).map(function(k){return MAP[k];}));
@@ -346,7 +353,7 @@ function darkCss(){var r=[
 ['#hz2 .stl, #hz2 .wk, #hz2 .exl','background:#1b1f26'],['#hz2 .wk .bar, #hz2 .bar','background:#2c323b'],
 ['#hz2 .wk .add, #hz2 .dh .cp','background:#262b33!important;color:#d6ccff'],
 ['#hz2 .v5, #hz2-ed .v5','background:#3a2314;color:#ffb787'],['#hz2 .v4, #hz2-ed .v4','background:#272043;color:#c3b2ff'],['#hz2 .v3, #hz2-ed .v3','background:#1f2447;color:#aeb9ff'],['#hz2 .v2, #hz2-ed .v2','background:#16283f;color:#9cc4ff'],
-['#hz2 .plink .row','color:#fff'],['#hz2 .list.plink','background:linear-gradient(135deg,#3b4fb5,#5f43a8);color:#fff'],['#hz2 .list.tlink, #hz2 .list.tcard','background:linear-gradient(135deg,#0f766e,#0369a1)'],['#hz2 .pill','background:#2c323b;color:#c3c8ce'],['#hz2 .pill.on','background:#16412c;color:#a9f0c9'],['#hz2 .rsel','background:#272043;color:#d6ccff'],
+['#hz2 .plink .row','color:#fff'],['#hz2 .lc .tg','background:rgba(0,0,0,.35)!important'],['#hz2 .lh .ln','background:none'],['#hz2 .lsw button.sel','box-shadow:0 0 0 3px #fff'],['#hz2 .list.plink','background:linear-gradient(135deg,#3b4fb5,#5f43a8);color:#fff'],['#hz2 .list.tlink, #hz2 .list.tcard','background:linear-gradient(135deg,#0f766e,#0369a1)'],['#hz2 .pill','background:#2c323b;color:#c3c8ce'],['#hz2 .pill.on','background:#16412c;color:#a9f0c9'],['#hz2 .rsel','background:#272043;color:#d6ccff'],
 ['#hz2 .busy','background:rgba(17,20,24,.82)'],['#hz2 .card.tchart','background:#e8ecf2;color:#1b1c1f'],
 ['#hz2-ed input, #hz2-ed select','background:#262b33;color:#e8eaed;border-color:#3a414b;color-scheme:dark'],
 ['#hz2-ed .days button.sel, #hz2 .seg button.sel','background:#7c5ce0;color:#fff'],['#hz2-ed .ok','background:#e8eaed;color:#111418']];
@@ -359,7 +366,7 @@ var PI=D.createElement('input');PI.type='file';PI.accept='image/*';PI.style.disp
 PI.onchange=function(){var f=PI.files&&PI.files[0],room=S.room;if(!f||!room){PI.value='';return;}var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,s,cx,cy;if(h>w*1.15){s=w*0.64;cx=w/2;cy=h*0.41;}else{s=Math.min(w,h);cx=w/2;cy=h/2;}var x=Math.max(0,Math.min(w-s,cx-s/2)),y=Math.max(0,Math.min(h-s,cy-s/2)),c=D.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(im,x,y,s,s,0,0,160,160);var all=imgs();all[room]=c.toDataURL('image/jpeg',0.85);try{localStorage.setItem('hz2_img',JSON.stringify(all));toast('Bild gespeichert.');}catch(e){toast('Bild konnte nicht gespeichert werden.');}};im.src=rd.result;};rd.readAsDataURL(f);PI.value='';};
 H.classList.add('hz2-on');vp();
 var S={screen:'main',room:'',busy:'',toast:'',mins:15,rooms:[],planRoom:'',fix:0};
-var VER=28,APPV=/; wv\)/.test(navigator.userAgent);
+var VER=29,APPV=/; wv\)/.test(navigator.userAgent);
 var cache=(function(){try{return JSON.parse(localStorage.getItem('hz2_hs')||'{}')||{};}catch(e){return {};}})(),cur=[],last='',tT=0;
 function saveCache(){try{localStorage.setItem('hz2_hs',JSON.stringify(cache));}catch(e){}}
 window.__hz2={form:function(){loginForm();},toggle:function(){S.page='';H.classList.toggle('hz2-on');vp();last='';tick();},stop:function(){clearInterval(IV);H.classList.remove('hz2-on','hz2-dlg','hz2-busy');vp();[R,BD,ED,F,st,PI].forEach(function(e){e.remove();});window.__hz2=null;}};
@@ -579,6 +586,44 @@ dl.forEach(function(d){for(var p=d.parentElement;p&&p!==D.body;p=p.parentElement
 D.querySelectorAll('.selection-whole-list').forEach(function(l){l.classList.toggle('hz2-list',vis(l));});H.classList.toggle('hz2-dlg',dl.length>0&&!S.busy);}
 function sw(on,attr,big,ex){return '<button class="sw '+(on?'on':'off')+(big?' big-sw':'')+'" '+attr+' aria-pressed="'+on+'">'+(big?'<span style="text-align:left"><span class="lbl" style="display:block;color:inherit">Heizung</span><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:20px">'+(on?'AN':'AUS')+'</span>'+(ex||'')+'</span></span>':(on?'AN':'AUS'))+'<span class="trk"><i></i></span></button>';}
 function row(o,i){return '<div class="row" data-i="'+i+'"><span class="nm">'+esc(dn(o.d)||'Wert')+(o.h?' <span class="badge hand">Hand</span>':'')+'</span><span class="pill '+(isOn(o.v)?'on':'')+'">'+esc(tr(o.v))+'</span><span class="chev">›</span></div>';}
+/* ---------- Licht: LED-Leisten ueber Bluetooth. Nur in der Android-App (window.HzBle). ---------- */
+function leds(){try{return JSON.parse(localStorage.getItem('hz2_leds')||'[]')||[];}catch(e){return [];}}
+function saveLeds(l){try{localStorage.setItem('hz2_leds',JSON.stringify(l));}catch(e){}}
+function setLed(addr,o){var l=leds();l.forEach(function(x){if(x.a===addr)for(var k in o)x[k]=o[k];});saveLeds(l);}
+function hx(n){return ('0'+Math.max(0,Math.min(255,Math.round(n))).toString(16)).slice(-2);}
+/* "elk" = duoCo Strip, "bx" = BanlanX (SP642E, warm/kalt-weiss) */
+var LED={elk:{on:function(){return ['7e0404f00001ff00ef'];},off:function(){return ['7e0404000000ff00ef'];},br:function(p){return ['7e0001'+hx(p)+'ffff0000ef'];},col:function(c){return ['7e000503'+c+'10ef'];}},
+bx:{on:function(){return ['53500001000101'];},off:function(){return ['53500001000100'];},br:function(p){return ['5353000100020201','53510001000201'+hx(p*2.55)];},cct:function(w){return ['5353000100020201','536100010002'+hx((100-w)*2.55)+hx(w*2.55)];}}};
+var LCOL=[['ff0000','Rot'],['ff7a00','Orange'],['ffd000','Gelb'],['00ff00','Grün'],['00c8ff','Türkis'],['0000ff','Blau'],['a000ff','Lila'],['ff0080','Pink'],['ffffff','Weiß']];
+var ledJobs={},ledSeq=0;
+function ledSend(d,cmds,apply){var id=++ledSeq;S.ledBusy=S.ledBusy||{};S.ledBusy[d.a]=id;last='';
+var end=function(err){if(!ledJobs[id])return;delete ledJobs[id];clearTimeout(tm);if(S.ledBusy[d.a]===id)delete S.ledBusy[d.a];if(err)toast('Hat nicht geklappt: '+d.name+': '+err);else setLed(d.a,apply);last='';tick();};
+ledJobs[id]=end;var tm=setTimeout(function(){end('Keine Antwort per Bluetooth.');},25000);
+try{window.HzBle.send(id,d.a,d.t,cmds.join(','));}catch(e){end('Bluetooth geht in dieser App nicht.');}tick();}
+window.__hzBle={done:function(id,err){if(ledJobs[id])ledJobs[id](err);},found:function(list,err){if(S.ledScan)ledList(list,err);}};
+function edClose(){S.ledScan=0;ED.classList.remove('open');ED.innerHTML='';}
+function edShow(h){ED.innerHTML='<div class="sh">'+h+'</div>';ED.classList.add('open');ED.onclick=function(e){if(e.target===ED)edClose();};var cx=ED.querySelector('#hz2-cx');if(cx)cx.onclick=edClose;}
+function ledScan(){S.ledScan=1;edShow('<h3>LED suchen …</h3><div class="hint">Dauert etwa 7 Sekunden. Die LED-Leisten brauchen Strom, die Apps BanlanX und duoCo müssen geschlossen sein.</div><div class="r"><button id="hz2-cx">Abbrechen</button></div>');window.HzBle.scan();}
+function ledList(list,err){var have=leds().map(function(x){return x.a;}),f=(list||[]).filter(function(x){return have.indexOf(x.a)<0;}).sort(function(a,b){return b.r-a.r;});
+edShow('<h3>'+(f.length?'LED auswählen':'Nichts gefunden')+'</h3>'+(err?'<div class="err">'+esc(err)+'</div>':'')+(f.length?'<div class="hint">Die nächste steht oben.</div>'+f.map(function(x,i){return '<button class="all" data-f="'+i+'">'+esc(x.n)+' · '+(x.t==='bx'?'BanlanX':'duoCo')+' · '+esc(x.a.slice(-5))+'</button>';}).join(''):'<div class="hint">Ist die Leiste eingeschaltet und die andere LED-App geschlossen?</div>')+'<div class="r"><button id="hz2-cx">Schließen</button><button class="ok" id="hz2-again">Neu suchen</button></div>');
+ED.querySelector('#hz2-again').onclick=ledScan;ED.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){var x=f[+b.getAttribute('data-f')],l=leds();l.push({a:x.a,t:x.t,name:'LED Leiste '+(l.length+1),on:false,br:80,w:50,col:'ffffff'});saveLeds(l);edClose();last='';tick();};});}
+function ledEdit(d){edShow('<h3>LED bearbeiten</h3><label>Name<input id="hz2-nm" maxlength="30" value="'+esc(d.name)+'"></label><div class="hint">'+esc(d.a)+'</div><div class="r"><button class="del" id="hz2-del">Entfernen</button><button id="hz2-cx">Abbrechen</button><button class="ok" id="hz2-ok">Speichern</button></div>');
+ED.querySelector('#hz2-ok').onclick=function(){setLed(d.a,{name:ED.querySelector('#hz2-nm').value.trim()||d.name});edClose();last='';tick();};
+ED.querySelector('#hz2-del').onclick=function(){saveLeds(leds().filter(function(x){return x.a!==d.a;}));edClose();last='';tick();};}
+function ledView(){if(!window.HzBle)return '';var l=leds(),b=S.ledBusy||{},h='<h2>Licht</h2>';
+if(l.length>1)h+='<div class="seg lall"><button data-a="ledall" data-v="1">Alle an</button><button data-a="ledall" data-v="0">Alle aus</button></div>';
+h+=l.map(function(d,i){var bx=d.t==='bx';return '<div class="card lc'+(d.on?' on':'')+'"><div class="lh"><button class="ln" data-a="ledit" data-r="'+i+'">💡 '+esc(d.name)+' ✎</button><button class="tg '+(d.on?'on':'off')+'" data-a="ledon" data-r="'+i+'" aria-pressed="'+!!d.on+'"><span>'+(b[d.a]?'…':d.on?'AN':'AUS')+'</span><span class="trk"><i></i></span></button></div>'+
+'<label>Helligkeit '+d.br+' %<input type="range" min="5" max="100" step="5" value="'+d.br+'" data-l="br" data-r="'+i+'"></label>'+(bx?'<label>Kaltweiß ↔ Warmweiß<input type="range" class="cct" min="0" max="100" step="5" value="'+d.w+'" data-l="w" data-r="'+i+'"></label>':'<div class="lsw">'+LCOL.map(function(c){return '<button data-a="ledcol" data-r="'+i+'" data-c="'+c[0]+'" aria-label="'+c[1]+'" style="background:#'+c[0]+'"'+(d.col===c[0]?' class="sel"':'')+'></button>';}).join('')+'</div>')+'</div>';}).join('');
+return h+'<div class="ohint"><button data-a="ledadd">+ LED hinzufügen</button></div>';}
+function ledAct(a,t){if(a==='ledadd')return ledScan();var l=leds();
+if(a==='ledall'){var v=t.getAttribute('data-v')==='1';l.forEach(function(d){ledSend(d,LED[d.t][v?'on':'off'](),{on:v});});return;}
+var d=l[+t.getAttribute('data-r')];if(!d)return;
+if(a==='ledit')return ledEdit(d);
+if(a==='ledon'){var on=!d.on;return ledSend(d,LED[d.t][on?'on':'off'](),{on:on});}
+if(a==='ledcol'){var c=t.getAttribute('data-c');return ledSend(d,LED.elk.on().concat(LED.elk.col(c)),{col:c,on:true});}}
+R.addEventListener('change',function(e){var t=e.target,k=t.getAttribute&&t.getAttribute('data-l');if(!k)return;S.sliding=0;var d=leds()[+t.getAttribute('data-r')],v=+t.value;if(!d)return;var o={};o[k]=v;ledSend(d,LED[d.t][k==='br'?'br':'cct'](v),o);});
+R.addEventListener('pointerdown',function(e){if(e.target.getAttribute&&e.target.getAttribute('data-l'))S.sliding=Date.now();});
+['pointerup','pointercancel','touchend'].forEach(function(n){window.addEventListener(n,function(){if(S.sliding)setTimeout(function(){S.sliding=0;},300);});});
 function mainView(){var a=widgets();a=a.some(function(o){return !o.d;})?pair(a):a;cur=a;var h='',ro=function(o){return o.t==='R'||(o.t==='C'&&isNum(o.v)&&!isTemp(o.v));};
 var rooms=osort(a.filter(function(o){return o.t==='L'&&HIDE.indexOf(o.d)<0;}),'r',function(o){return ordr(o.d);});S.rooms=rooms.map(function(o){return o.d;});
 var info=osort(a.filter(function(o){return o.t!=='L'&&ro(o)&&o.d&&!/mieter/i.test(o.d);}),'c',function(o){return cord(o.d);});
@@ -591,6 +636,7 @@ return '<div class="rt '+k+(s.on?' heat':'')+'" data-k="'+esc(o.d)+'"><div class
 fanSee('',a);var fk=fan&&Date.now()-fan.t<1800000,fon=!!fk&&isOn(fan.v),fh=fan?'<div class="dt'+(fon?' on':'')+'" data-a="fan" role="button" aria-pressed="'+fon+'"><span class="ic">🌀</span><div class="dn">Lüfter</div><div class="ds">'+(fk?esc(tr(fan.v))+(fan.h?' · Hand':''):'…')+'</div></div>':'';
 var dev=a.filter(function(o){return o.t==='C'&&!ro(o)&&o.d&&!(fan&&!fan.room&&o.d===fan.d)&&ALLH.indexOf(o.d)<0&&!/haust(ü|ue)re? licht/i.test(o.d);}),seen={};dev=osort(dev.filter(function(o){if(seen[o.d])return false;seen[o.d]=1;return true;}),'d',function(o){return a.indexOf(o);});
 if(dev.length||fh)h+='<h2>Weitere Geräte</h2><div class="dgrid" data-g="d">'+dev.map(function(o){var on=isOn(o.v);return '<div class="dt'+(on?' on':'')+'" data-k="'+esc(o.d)+'" data-i="'+a.indexOf(o)+'"><span class="ic">'+dico(o.d)+'</span><div class="dn">'+esc(o.d)+'</div><div class="ds">'+esc(tr(o.v))+(o.h?' · Hand':'')+'</div></div>';}).join('')+fh+'</div>';
+h+=ledView();
 var oz=ords();h+=(oz.r||oz.d||oz.c)?'<div class="ohint"><button data-a="ordreset">Reihenfolge zurücksetzen</button></div>':'<div class="ohint">Tipp: Kachel lange drücken, um die Reihenfolge zu ändern. Oben nach unten ziehen aktualisiert.</div>';
 var cz=creds();if(cz)h+='<div class="lbl" style="text-align:center;margin-top:18px">Gespeichert: Standort '+(cz.ln&&cz.lp?'✓':'–')+' · Benutzer '+(cz.un&&cz.up?'✓':'–')+'</div><button class="forget" style="margin-top:6px" data-a="forget">Gespeicherten Zugang löschen</button>';
 h+='<div class="ver">Version '+VER+(S.tmL?'<br>'+tmTxt():'')+'</div>';
@@ -617,7 +663,7 @@ var n=now(),today=n.y*10000+n.m*100+n.d,ex=(m.exceptions||[]).filter(function(e)
 h+='<h2>Ausnahmen (Kalender)</h2><div class="list exl">'+(ex.length?ex.map(function(e){var dd=e.date&&e.date.year*10000+e.date.month*100+e.date.day===today?'Heute':esc(e.specification||'');return '<div class="row"><span class="nm" style="font-weight:600">'+dd+'<span class="sub">'+(e.phases||[]).filter(function(p){return p.value!==dv;}).map(function(p){return hm(p.startTime)+'–'+hm(p.endTime)+' '+esc(names[p.value]);}).join(', ')+'</span></span><button data-a="exdel" data-x="'+e.id+'" aria-label="Ausnahme löschen">✕</button></div>';}).join(''):'<div class="row"><span class="nm lbl">Keine aktuellen Ausnahmen</span></div>')+'</div>';
 var no=oldEx(m).length;if(no)h+='<div class="ohint"><button data-a="exold">Alte Ausnahmen löschen ('+no+')</button></div>';
 return {h:h,title:'Zeitplan',back:true};}
-function tick(fc){hookLogin();if(!H.classList.contains('hz2-on'))return;if(DG||LPS||PD||(S.crawl&&fc!==true))return;sheets();var b,u=user();
+function tick(fc){hookLogin();if(!H.classList.contains('hz2-on'))return;if(DG||LPS||PD||(S.sliding&&Date.now()-S.sliding<15000)||(S.crawl&&fc!==true))return;sheets();var b,u=user();
 if(!S.busy&&!u&&creds()&&am()&&Date.now()-(S.lt||0)>30000&&!ED.classList.contains('open')){S.lt=Date.now();doLogin();return;}
 if(!S.busy){if(S.screen==='plan'&&!coreSel('scheduler'))S.screen='main';if(S.screen==='room'&&(isRoot()||!coreSel('plantview')))S.screen='main';if(S.screen==='main'&&(!coreSel('plantview')||!isRoot())&&Date.now()-S.fix>6000&&u){S.fix=Date.now();goMain();return;}}
 if(S.busy){var bz=R.querySelector('.busy');if(!bz){R.insertAdjacentHTML('beforeend','<div class="busy"><div><span class="spin"></span><span class="bt"></span></div></div>');bz=R.querySelector('.busy');}bz.querySelector('.bt').textContent=S.busy;return;}
@@ -679,6 +725,7 @@ if(scan&&i>=need.length&&!lg.some(function(x){return /:no/.test(x);}))S.fanScan=
 try{if(!isRoot()||!coreSel('plantview'))await toPlant();}catch(e){}saveCache();if(D.hidden||S.crawlStop||lg.some(function(x){return /no|err/.test(x.split(':').pop());}))S.crawlAt=Date.now()-CRT+15000;try{localStorage.setItem('hz2_cl',JSON.stringify([Date.now(),lg]));}catch(e){}S.crawl=null;fin();last='';tick();}
 R.addEventListener('click',function(e){e.stopPropagation();if(DG||Date.now()-(S.dragEnd||0)<500)return;var t=e.target.closest('[data-a],[data-i]');if(!t||S.busy)return;var a=t.getAttribute('data-a'),r=+t.getAttribute('data-r');
 if(S.edit&&a!=='ordreset'){if(a==='back')editOff();return;}
+if(a&&a.indexOf('led')===0)return ledAct(a,t);
 if(a==='toastx'){S.toast='';last='';return tick(true);}
 if(S.crawl){S.crawlStop=1;var qa=a,qr=t.getAttribute('data-r'),qi=t.getAttribute('data-i');S.crawl.then(function(){var q=R.querySelector(qa?'[data-a="'+qa+'"]'+(qr!=null?'[data-r="'+qr+'"]':''):'[data-i="'+qi+'"]');if(q)q.click();});return;}
 if(a==='orig')return window.__hz2.toggle();
