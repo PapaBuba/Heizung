@@ -24,6 +24,7 @@ Die APK muss nur neu gebaut werden, wenn sich etwas in `android/` ändert (passi
 
 ## Stand
 
+- **Version 31:** Hauswerte (Heizleistung usw.) stehen ganz oben, darunter mit Abstand „Licht“ (Nutzerwunsch). Ein/Aus-Knöpfe beim Licht orange statt schwarz.
 - **Version 30:** Licht als Kacheln ganz oben, je Leiste eine eigene Seite mit dickem 1-%-Regler (sendet beim Ziehen) und Namensfeld. Zeitplan-Kachel unten, im Zeitplan Raumwechsel durch Wischen. Gerätekacheln dreispaltig. Hinweise (auch Fehler) klein und verschwinden selbst (Nutzerwunsch). Nur nachgestellt getestet.
 - **Version 29 + neue APK:** Bereich „Licht“ für LED-Leisten über Bluetooth (nur in der Android-App, `android/.../Ble.java`, Befehle in `app.js`, gespeichert in `hz2_leds`). Typen: `bx` = BanlanX SP642E, `elk` = duoCo Strip. Noch nicht an echten LEDs getestet. Achtung: Die APK wird bei jedem Bau neu signiert (Debug-Schlüssel), zum Aktualisieren muss die alte App deinstalliert werden.
 - **Version 28:** Vor jedem „Kurz heizen“ werden abgelaufene Einmal-Ausnahmen dieses Raums automatisch gelöscht (vom Nutzer so gewünscht; am echten Panel lagen 48 davon und der Kalender war voll).
