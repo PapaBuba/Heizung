@@ -359,7 +359,7 @@ var PI=D.createElement('input');PI.type='file';PI.accept='image/*';PI.style.disp
 PI.onchange=function(){var f=PI.files&&PI.files[0],room=S.room;if(!f||!room){PI.value='';return;}var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,s,cx,cy;if(h>w*1.15){s=w*0.64;cx=w/2;cy=h*0.41;}else{s=Math.min(w,h);cx=w/2;cy=h/2;}var x=Math.max(0,Math.min(w-s,cx-s/2)),y=Math.max(0,Math.min(h-s,cy-s/2)),c=D.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(im,x,y,s,s,0,0,160,160);var all=imgs();all[room]=c.toDataURL('image/jpeg',0.85);try{localStorage.setItem('hz2_img',JSON.stringify(all));toast('Bild gespeichert.');}catch(e){toast('Bild konnte nicht gespeichert werden.');}};im.src=rd.result;};rd.readAsDataURL(f);PI.value='';};
 H.classList.add('hz2-on');vp();
 var S={screen:'main',room:'',busy:'',toast:'',mins:15,rooms:[],planRoom:'',fix:0};
-var VER=27,APPV=/; wv\)/.test(navigator.userAgent);
+var VER=28,APPV=/; wv\)/.test(navigator.userAgent);
 var cache=(function(){try{return JSON.parse(localStorage.getItem('hz2_hs')||'{}')||{};}catch(e){return {};}})(),cur=[],last='',tT=0;
 function saveCache(){try{localStorage.setItem('hz2_hs',JSON.stringify(cache));}catch(e){}}
 window.__hz2={form:function(){loginForm();},toggle:function(){S.page='';H.classList.toggle('hz2-on');vp();last='';tick();},stop:function(){clearInterval(IV);H.classList.remove('hz2-on','hz2-dlg','hz2-busy');vp();[R,BD,ED,F,st,PI].forEach(function(e){e.remove();});window.__hz2=null;}};
@@ -466,7 +466,11 @@ function tm0(){S.tm={t:Date.now()};}
 function tm1(){if(S.tm){S.tm.all=Date.now()-S.tm.t;S.tmL=S.tm;S.tm=null;}}
 async function switchFan(mode){if(!fan)return;var f=fan;await run('Lüfter '+(mode==='on'?'an':'aus')+' …',async function(){var err=null;tm0();await T('o',f.room?toRoom(f.room):toPlant());
 try{await T('c',cmd(f.d,mode));await T('b',confirmed([f.d],mode));}catch(e){err=e;closeDialogs();}fanSee(f.room,widgets());if(f.room)await T('z',toPlant());S.screen='main';tm1();if(err)throw err;});}
-async function startBoost(room,home){var mins=S.mins;await run('Starte Kurz heizen …',async function(){await toPlan(room);var v=svw(),m=model(),id=v.getCurrentSchedulerId(),n=now(),start=n.sec,end=Math.min(start+mins*60,86400),val=comfort(m);
+/* Vor jedem Kurz heizen: abgelaufene Einmal-Ausnahmen entfernen, damit der Kalender nicht voll wird. Klappt das nicht, wird trotzdem geheizt. */
+async function cleanOld(id){var ids=oldEx(model()||{}).map(function(e){return e.id;});if(!ids.length)return;var label=S.busy;
+for(var i=0;i<ids.length;i++){var x=ids[i],gone=function(){return !((model()||{}).exceptions||[]).some(function(e){return e.id===x;});};S.busy='Räume alte Ausnahmen auf ('+(i+1)+' von '+ids.length+') …';tick();
+try{await call(function(err){wsc().deleteSpecialEvent(id,x,err);},gone);if(!await until(gone,3000))break;}catch(e){break;}}S.busy=label;tick();}
+async function startBoost(room,home){var mins=S.mins;await run('Starte Kurz heizen …',async function(){await toPlan(room);await cleanOld(svw().getCurrentSchedulerId());var v=svw(),m=model(),id=v.getCurrentSchedulerId(),n=now(),start=n.sec,end=Math.min(start+mins*60,86400),val=comfort(m);
 var ex=(m.exceptions||[]).find(function(e){return e.period===0&&e.date&&e.date.year===n.y&&e.date.month===n.m&&e.date.day===n.d;});var eid;
 var fail=null,has=function(x){return hasPh(((model()||{}).exceptions||[]).find(function(e){return e.id===x;}),start,end,val);};
 if(ex){eid=ex.id;await call(function(err){wsc().setPhaseForSpecialEvent(id,ex.id,start,end,val,function(c){fail=c;err(c);});},function(){return has(ex.id);});}
