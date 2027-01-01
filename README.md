@@ -17,6 +17,7 @@ keine Abhängigkeit von einer KI. Alles läuft im Browser bzw. in der Android-Ap
 | `CLAUDE.md` | Arbeitsregeln und aktueller Stand für Claude Code |
 | `heizung.js` | Kleiner Lader für das Chrome-Lesezeichen. Lädt `app.js` immer ohne Browser-Cache |
 | `android/` | Android-App (WebView). Öffnet das Panel, lädt `app.js`, Zurück-Taste bedient die App |
+| `android/…/Ble.java` | Bluetooth für die LED-Leisten („Licht“ in der App) |
 | `.github/workflows/android.yml` | Baut die APK automatisch bei Änderungen in `android/` und veröffentlicht sie unter dem Release-Tag `app` |
 
 APK-Download: https://github.com/PapaBuba/Heizung/releases/download/app/heizung.apk
