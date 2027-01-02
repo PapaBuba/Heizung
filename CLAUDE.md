@@ -24,6 +24,7 @@ Die APK muss nur neu gebaut werden, wenn sich etwas in `android/` ändert (passi
 
 ## Stand
 
+- **Neues App-Symbol + APK:** „Glashaus auf Blau-Violett“ (vom Nutzer gewählt), `res/drawable/ic_launcher.xml` mit `ic_bg.xml` und `ic_fg.xml`. Wird erst durch Neuinstallation sichtbar.
 - **Version 33:** Optik nach Ahsans Vorgabe aus dem Agenten-Büro (nur Aussehen): Inter 400, Milchglas-Karten, Leuchten, grauer Verlauf; Dunkel = helle Seite umgekehrt (`filter: invert` auf `html`). Farbstimmung und Regler „Leuchten“/„Milchglas“ unten (`hz2_look`). Nur nachgestellt getestet.
 - **Version 32:** Neue Optik (Farbverlauf, Milchglas, Leuchten; Vorlage Agentenbüro-Design aus dem CRM) hell und dunkel. Ein/Aus-Zeichen als SVG (das Zeichen ⏻ fehlt auf dem S24). 30 Farben in zwei Reihen zum Wischen (nur duoCo). Nur nachgestellt getestet.
 - **Version 31:** Hauswerte (Heizleistung usw.) stehen ganz oben, darunter mit Abstand „Licht“ (Nutzerwunsch). Ein/Aus-Knöpfe beim Licht orange statt schwarz.
